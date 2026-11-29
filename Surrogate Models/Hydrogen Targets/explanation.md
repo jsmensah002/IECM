@@ -14,7 +14,7 @@ To get a whole-plant hourly rate, Annual CO2 Captured is divided by Annual Opera
 
 Both figures cover the same year, so the year cancels and dividing gives a rate in metric tonnes per hour. The 1.10231 then converts metric tonnes to short tons, because the power plants report CO2 Removed in short tons.
 
-**Another finding:** annualizing "CO2 Product (tons/hr)" reproduces the reported "Annual CO2 Captured (million tonne/yr)" (to 5 decimal places), confirming CO2 Product is the whole-plant stream:
+**Another finding:** Annualizing "CO2 Product (tons/hr)" reproduces the reported "Annual CO2 Captured (million tonne/yr)" (to 5 decimal places), confirming CO2 Product is the whole-plant stream:
 
     Annual CO2 Captured (million tonne/yr) =
         CO2 Product (tons/hr) × Annual Operating Hours (hours/year)
