@@ -4,7 +4,7 @@ Two columns are computed from IECM outputs rather than pulled directly, because 
 
 ## CO2 Captured (tons/hr)
 
-IECM reports hydrogen CO2 annually, and its direct "CO2 Captured (tons/hr)" output does not match the plant's total annual capture. This is because from the hydrogen uncertainty export file (Hyrogen_uncertainty_export.txt), the direct "CO2 Captured (tons/hr)" output equals "CO2 Captured from MEA" (confirmed identical across all rows), i.e. only the flue-gas stream, not the whole plant.
+IECM reports hydrogen CO2 annually, and its direct "CO2 Captured (tons/hr)" output does not match the plant's total annual capture. This is because from the hydrogen uncertainty export file (Hydrogen_uncertainty_export.txt), the direct "CO2 Captured (tons/hr)" output equals "CO2 Captured from MEA" (confirmed identical across all rows), i.e. only the flue-gas stream, not the whole plant.
 To get a whole-plant hourly rate, Annual CO2 Captured is divided by Annual Operating Hours, then converted from metric tonnes to short tons:
 
     CO2 Captured (tons/hr) =
@@ -13,6 +13,13 @@ To get a whole-plant hourly rate, Annual CO2 Captured is divided by Annual Opera
         × 1.10231 (short ton/tonne)
 
 Both figures cover the same year, so the year cancels and dividing gives a rate in metric tonnes per hour. The 1.10231 then converts metric tonnes to short tons, because the power plants report CO2 Removed in short tons.
+
+**Another finding:** "Annual CO2 Captured" was found equal to "CO2 Product (tons/hr)" (to 5 decimal places) by the formula:
+
+    Annual CO2 Captured (million tonne/yr) =
+        CO2 Product (tons/hr) × Annual Operating Hours (hours/year)
+        ÷ 1.10231 (short ton/tonne)
+        ÷ 1,000,000 (tonne/million tonne)
 
 ## Cost of CO2 Captured ($/ton)
 
