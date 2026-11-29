@@ -21,6 +21,8 @@ Both figures cover the same year, so the year cancels and dividing gives a rate 
         ÷ 1.10231 (short ton/tonne)
         ÷ 1,000,000 (tonne/million tonne)
 
+It was later discovered that "CO2 Product (tons/hr)" is the plant's total captured CO2, so the whole-plant hourly rate can be read directly from that output instead of deriving it from Annual CO2 Captured.
+
 ## Cost of CO2 Captured ($/ton)
 
 The hydrogen module provides no cost of CO2 captured. The power-plant "Cost of CO2 Captured" was found to equal the cost of electricity multiplied by the electricity produced per unit of CO2 captured. The same basis is applied here: the full Levelized Cost of hydrogen multiplied by the hydrogen produced per unit of CO2 captured:
