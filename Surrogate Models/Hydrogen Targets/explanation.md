@@ -35,12 +35,10 @@ excl. T&S" multiplied by the electricity produced per unit of CO2 captured:
 
     Cost of CO2 Captured ($/ton) =
         Cost of Electricity, excl. T&S ($/MWh)
-        × Net Electrical Output (MW) ÷ CO2 Captured (tons/hr)
+        × Net Electrical Output (MW) ÷ CO2 Product (tons/hr)
 
 Verified across all three power plants (max absolute difference):
-PC 2.4×10⁻⁵, NGCC 5.4×10⁻⁵, IGCC 3.3×10⁻⁵ dollar/ton. The CO2 term is the
-captured/product stream ("Captured CO2: Flow Rate", identical to "CO2 Product"),
-not "CO2 Removed", which differs slightly on PC.
+PC 2.4×10⁻⁵, NGCC 5.4×10⁻⁵, IGCC 3.3×10⁻⁵ dollar/ton. "CO2 Product (tons/hr)" is the stream of CO2 actually captured and sent to storage.
 
 Two facts make this hold:
 
@@ -59,7 +57,7 @@ Two facts make this hold:
    *captured* is the cost to capture and compress the CO2, not to move and store
    it. Confirmed: (full COE − excl-T&S COE) reconstructs exactly from
    "CO2 Transport Cost (Levelized)" + "CO2 Storage Cost", scaled to dollar/MWh by
-   the CO2 intensity (captured tons/hr ÷ net MW), to 7.9×10⁻⁶ dollar/MWh.
+   the CO2 intensity (CO2 Product tons/hr ÷ net MW), to 7.9×10⁻⁶ dollar/MWh.
 
 ### The hydrogen analog
 
