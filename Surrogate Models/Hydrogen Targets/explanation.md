@@ -34,7 +34,7 @@ verified across all four plants:
   "Important Performance and Cost Factors: CO2 Removed" (all three identical here).
 - Hydrogen: CO2 Product is NOT equal to the direct "CO2 Captured (tons/hr)" output, but equals
   "Annual CO2 Captured (million tonne/yr)" converted to tons/hr, to within
-  3×10⁻⁴ tons/hr.
+  3×10⁻⁴ tons/hr. The "CO2 Captured (tons/hr)" output here is = the "CO2 Captured from MEA (tons/hr)"
 
 ## Cost of CO2 Captured (dollar/ton)
 
