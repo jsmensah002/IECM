@@ -105,10 +105,6 @@ Unit conversions:
 
 This keeps hydrogen on the same cost basis as the PC, NGCC and IGCC plants.
 
-[1 lb/kWh = 1000 lb/MWh]
-
-[1000 lb = 1 ton]
-
 ## Water Consumption (tons/hr)
 
 IECM does not report a single whole-plant water consumption figure on a basis consistent across the four plants, so it is built from the cooling tower's two consumptive streams. For a wet cooling tower, the water actually lost (not returned to the source) is evaporation plus drift:
