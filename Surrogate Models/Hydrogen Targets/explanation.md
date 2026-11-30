@@ -72,6 +72,13 @@ Two facts make this hold:
    "CO2 Transport Cost (Levelized)" + "CO2 Storage Cost", scaled to dollar/MWh by
    the CO2 intensity (CO2 Product tons/hr ÷ net MW), to 7.9×10⁻⁶ dollar/MWh.
 
+**Note:** This "Cost of CO2 Captured" is a whole-plant figure (total levelized cost
+of electricity, excl. T&S, divided by CO2 captured), not the incremental cost of the
+capture unit alone. No no-capture reference plant was configured, so IECM's "Added
+Cost of CCS" equals the full COE exactly on all three power plants, i.e. the
+reference COE is treated as zero. To get the capture-only cost, a reference plant
+would be needed: (COE with capture − COE no capture) ÷ CO2 captured.
+
 ### The hydrogen analog
 
 Hydrogen's levelized cost is built the same way as the power plant's COE:
