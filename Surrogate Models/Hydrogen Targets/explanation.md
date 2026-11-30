@@ -21,7 +21,21 @@ Both figures cover the same year, so the year cancels and dividing gives a rate 
         ÷ 1.10231 (short ton/tonne)
         ÷ 1,000,000 (tonne/million tonne)
 
-It was later discovered that "CO2 Product (tons/hr)" is the plant's total CO2 captured, so the whole plant's hourly capture rate can be read directly from "CO2 Product (tons/hr)" instead of deriving it from Annual CO2 Captured. This was verified across all four plants (PC, NGCC, IGCC, and hydrogen).
+It was later discovered that "CO2 Product (tons/hr)" is the plant's total CO2
+captured, so the whole plant's hourly capture rate can be read directly from
+"CO2 Product (tons/hr)" instead of deriving it from Annual CO2 Captured. This was
+verified across all four plants:
+
+- IGCC: CO2 Product = "Plant Outputs: Captured CO2: Flow Rate" (0.0 difference).
+- PC: CO2 Product = "Solid & Liquid Outputs: Captured CO2: Flow Rate" (0.0
+  difference), and differs from "Important Performance & Cost Factors: CO2 Removed"
+  by ~0.016% (about 0.15 tons/hr).
+- NGCC: CO2 Product = "Solid & Liquid Outputs: Captured CO2: Flow Rate" =
+  "Important Performance and Cost Factors: CO2 Removed" (all three identical here).
+- Hydrogen: CO2 Product is NOT equal to the direct "CO2 Captured (tons/hr)" output
+  (210.98 vs 83.80 tons/hr, the MEA / flue-gas stream only), but equals
+  "Annual CO2 Captured (million tonne/yr)" converted to tons/hr, to within
+  3×10⁻⁴ tons/hr.
 
 ## Cost of CO2 Captured (dollar/ton)
 
