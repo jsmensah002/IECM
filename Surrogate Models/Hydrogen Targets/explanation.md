@@ -23,17 +23,76 @@ Both figures cover the same year, so the year cancels and dividing gives a rate 
 
 It was later discovered that "CO2 Product (tons/hr)" is the plant's total CO2 captured, so the whole plant's hourly capture rate can be read directly from "CO2 Product (tons/hr)" instead of deriving it from Annual CO2 Captured. This was verified across all four plants (PC, NGCC, IGCC, and hydrogen).
 
-## Cost of CO2 Captured ($/ton)
+## Cost of CO2 Captured (dollar/ton)
 
-The hydrogen module provides no cost of CO2 captured. For the power plants, "Cost of CO2 Captured (dollar/ton)" was found to equal "Cost of Electricity, excl. T&S (dollar/MWh)" multiplied by the electricity produced per unit of CO2 captured, i.e. "Net Electrical Output (MW)" ÷ "CO2 Captured (tons/hr)", (agreeing to within 3.3×10⁻⁵ dollar/ton across all rows). The same basis is applied here:
+The hydrogen module provides no cost of CO2 captured, so it is derived from the
+same relationship the power plants follow.
 
-        Cost of CO2 Captured ($/ton) =
+### The power-plant basis
+
+For PC, NGCC and IGCC, "Cost of CO2 Captured" equals "Cost of Electricity,
+excl. T&S" multiplied by the electricity produced per unit of CO2 captured:
+
+    Cost of CO2 Captured ($/ton) =
+        Cost of Electricity, excl. T&S ($/MWh)
+        × Net Electrical Output (MW) ÷ CO2 Captured (tons/hr)
+
+Verified across all three power plants (max absolute difference):
+PC 2.4×10⁻⁵, NGCC 5.4×10⁻⁵, IGCC 3.3×10⁻⁵ dollar/ton. The CO2 term is the
+captured/product stream ("Captured CO2: Flow Rate", identical to "CO2 Product"),
+not "CO2 Removed", which differs slightly on PC.
+
+Two facts make this hold:
+
+1. "Cost of Electricity" IS the levelized cost of electricity. It equals the
+   plant's total levelized annual cost divided by its annual net generation:
+
+        Cost of Electricity ($/MWh) =
+            Technology: Total: Total Levelized Annual Cost (M$/yr)
+            ÷ Performance Parameter: Annual Power Generation (BkWh/yr)
+
+   Verified to 1.6×10⁻³ dollar/MWh. So COE is the cost per unit of the plant's
+   product (electricity), directly analogous to a levelized cost per unit of
+   hydrogen.
+
+2. "excl. T&S" removes the cost of CO2 Transport & Storage. Cost of CO2
+   *captured* is the cost to capture and compress the CO2, not to move and store
+   it. Confirmed: (full COE − excl-T&S COE) reconstructs exactly from
+   "CO2 Transport Cost (Levelized)" + "CO2 Storage Cost", scaled to dollar/MWh by
+   the CO2 intensity (captured tons/hr ÷ net MW), to 7.9×10⁻⁶ dollar/MWh.
+
+### The hydrogen analog
+
+Hydrogen's levelized cost is built the same way as the power plant's COE:
+
+    Levelized Cost ($/lb H2) =
+        Hydrogen Production Cost: Total Cost: Annual (M$/yr)
+        ÷ [ Annual H2 Production (million tonne/yr) × 2204.62 (lb/tonne) ]
+
+Verified to 1.9×10⁻⁶ dollar/lb H2. Applying the same basis (levelized cost of the
+product, with T&S removed, times product per unit of CO2 captured):
+
+    Cost of CO2 Captured ($/ton) =
         (Levelized Cost − CO2 T&S O&M) ($/lb H2)
         × Annual H2 Production (million tonne/yr) ÷ Annual CO2 Captured (million tonne/yr)
         × 2204.62 (lb/tonne)
         ÷ 1.10231 (short ton/tonne)
 
-The 2204.62 converts hydrogen from tonnes to pounds so the hydrogen units cancel against the per-pound cost, leaving a cost in dollars per metric tonne of CO2. The 1.10231 then converts it to dollars per short ton, matching the power plants. This keeps hydrogen on the same cost basis as the PC, IGCC and NGCC plants.
+Parameters:
+- Levelized Cost  = Hydrogen Production Cost: Total Cost: Levelized Cost ($/lb H2)
+- CO2 T&S O&M     = Variable O&M Cost: CO2 T&S: O&M Cost ($/lb H2)
+
+The CO2 T&S O&M term is subtracted so the cost reflects only capturing the CO2,
+matching the power plants' excl. T&S basis. Hydrogen models T&S as O&M only (no
+separate T&S capital line), so this single column removes all of it.
+
+Unit conversions:
+- 2204.62 converts hydrogen from tonnes to pounds so the hydrogen mass cancels
+  against the per-pound cost, leaving dollars per metric tonne of CO2.
+- 1.10231 converts dollars per metric tonne to dollars per short ton, matching
+  how the power plants report CO2.
+
+This keeps hydrogen on the same cost basis as the PC, NGCC and IGCC plants.
 
 [1 lb/kWh = 1000 lb/MWh]
 
