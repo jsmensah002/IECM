@@ -55,7 +55,7 @@ PC 2.4×10⁻⁵, NGCC 5.4×10⁻⁵, IGCC 3.3×10⁻⁵ dollar/ton. "CO2 Produc
 
 Two facts make this hold:
 
-1. "Cost of Electricity" IS the levelized cost of electricity. It equals the
+1. "Cost of Electricity" is the levelized cost of electricity. It equals the
    plant's total levelized annual cost divided by its annual net generation:
 
         Cost of Electricity ($/MWh) =
@@ -67,7 +67,7 @@ Two facts make this hold:
    hydrogen.
 
 2. "excl. T&S" removes the cost of CO2 Transport & Storage. Cost of CO2
-   *captured* is the cost to capture and compress the CO2, not to move and store
+   captured is the cost to capture and compress the CO2, not to move and store
    it. Confirmed: (full COE − excl-T&S COE) reconstructs exactly from
    "CO2 Transport Cost (Levelized)" + "CO2 Storage Cost", scaled to dollar/MWh by
    the CO2 intensity (CO2 Product tons/hr ÷ net MW), to 7.9×10⁻⁶ dollar/MWh.
