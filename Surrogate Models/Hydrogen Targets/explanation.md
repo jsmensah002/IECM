@@ -21,7 +21,7 @@ Both figures cover the same year, so the year cancels and dividing gives a rate 
         ÷ 1.10231 (short ton/tonne)
         ÷ 1,000,000 (tonne/million tonne)
 
-It was later discovered that "CO2 Product (tons/hr)" is the plant's total captured CO2, so the whole plant's CO2 capture hourly rate can be read directly from "CO2 Product (tons/hr)" instead of deriving it from Annual CO2 Captured.
+It was later discovered that "CO2 Product (tons/hr)" is the plant's total CO2 captured, so the whole plant's CO2 capture hourly rate can be read directly from "CO2 Product (tons/hr)" instead of deriving it from Annual CO2 Captured.
 
 ## Cost of CO2 Captured ($/ton)
 
