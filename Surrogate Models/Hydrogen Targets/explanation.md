@@ -32,8 +32,7 @@ verified across all four plants:
   by ~0.016% (about 0.15 tons/hr).
 - NGCC: CO2 Product = "Solid & Liquid Outputs: Captured CO2: Flow Rate" =
   "Important Performance and Cost Factors: CO2 Removed" (all three identical here).
-- Hydrogen: CO2 Product is NOT equal to the direct "CO2 Captured (tons/hr)" output
-  (210.98 vs 83.80 tons/hr, the MEA / flue-gas stream only), but equals
+- Hydrogen: CO2 Product is NOT equal to the direct "CO2 Captured (tons/hr)" output, but equals
   "Annual CO2 Captured (million tonne/yr)" converted to tons/hr, to within
   3×10⁻⁴ tons/hr.
 
