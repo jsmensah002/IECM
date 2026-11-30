@@ -29,7 +29,7 @@ verified across all four plants:
 - IGCC: CO2 Product = "Plant Outputs: Captured CO2: Flow Rate" (0.0 difference).
 - PC: CO2 Product = "Solid & Liquid Outputs: Captured CO2: Flow Rate" (0.0
   difference), and differs from "Important Performance & Cost Factors: CO2 Removed"
-  by ~0.016% (about 0.15 tons/hr).
+  by ~0.016% (about 0.15 tons/hr). In PC, "Important Performance & Cost Factors: CO2 Removed (tons/hr)" = "Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Captured (tons/hr)"
 - NGCC: CO2 Product = "Solid & Liquid Outputs: Captured CO2: Flow Rate" =
   "Important Performance and Cost Factors: CO2 Removed" (all three identical here).
 - Hydrogen: CO2 Product is NOT equal to the direct "CO2 Captured (tons/hr)" output, but equals
