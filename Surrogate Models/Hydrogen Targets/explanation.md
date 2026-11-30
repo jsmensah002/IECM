@@ -55,7 +55,7 @@ PC 2.4×10⁻⁵, NGCC 5.4×10⁻⁵, IGCC 3.3×10⁻⁵ dollar/ton. "CO2 Produc
 
 Two facts make this hold:
 
-1. "Cost of Electricity" is the levelized cost of electricity. It equals the
+1. "Cost of Electricity" is the levelized cost of electricity (this is the full COE, with T&S included). It equals the
    plant's total levelized annual cost divided by its annual net generation:
 
         Cost of Electricity ($/MWh) =
