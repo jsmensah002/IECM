@@ -25,7 +25,7 @@ It was later discovered that "CO2 Product (tons/hr)" is the plant's total CO2 ca
 
 ## Cost of CO2 Captured ($/ton)
 
-The hydrogen module provides no cost of CO2 captured. For the power plants, "Cost of CO2 Captured (dollar/ton)" was found to equal "Cost of Electricity (dollar/MWh)" multiplied by the electricity produced per unit of CO2 captured, i.e. "Net Electrical Output (MW)" ÷ "CO2 Removed (tons/hr)". The same basis is applied here:
+The hydrogen module provides no cost of CO2 captured. For the power plants, "Cost of CO2 Captured (dollar/ton)" was found to equal "Cost of Electricity, excl. T&S ($/MWh)" multiplied by the electricity produced per unit of CO2 captured, i.e. "Net Electrical Output (MW)" ÷ "CO2 Removed (tons/hr)". The same basis is applied here:
 
     Cost of CO2 Captured ($/ton) =
         Levelized Cost ($/lb H2)
