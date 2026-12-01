@@ -16,7 +16,7 @@ If a target is built from its inputs using only +, −, *, and whole-number powe
 
 **Output reflects each technology.** NGCC net output is dominated by ambient temperature, IGCC spreads the load across ambient, efficiency and scrubber power, while Hydrogen production is driven almost entirely by capacity factor.
 
-**Cost of CO2 captured differs by plant.** PC cost of CO2 captured is driven by gross electrical output, IGCC plant by capture efficiency, NGCC and Hydrogen plants by natural gas price.
+**Cost of CO2 captured differs by plant.** PC cost of CO2 captured is driven by gross electrical output, IGCC plant by as delivered coal cost, NGCC and Hydrogen plants by natural gas price.
 
 **Water consumption** In PC, NGCC and IGCC, water consumption is driven mainly by the cooling water temperature change (rise/drop). Cooling tower temperature change is the difference between the cooling water's inlet and outlet temperatures: it shows up as a "rise" where the water heats up passing through the plant and as a "drop" where it cools back down in the tower.
 
