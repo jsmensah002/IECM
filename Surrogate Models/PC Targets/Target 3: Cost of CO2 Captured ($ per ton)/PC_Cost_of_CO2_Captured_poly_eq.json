@@ -1,0 +1,136 @@
+{
+  "intercept": 452.3169116337257,
+  "degree": 2,
+  "terms": [
+    {
+      "coef": -0.10046032241529489,
+      "powers": {
+        "Gross Electrical Output (MWg)": 1
+      }
+    },
+    {
+      "coef": 0.9575514310899693,
+      "powers": {
+        "As-Delivered Primary Fuel Cost ($/ton)": 1
+      }
+    },
+    {
+      "coef": 0.22248506306548693,
+      "powers": {
+        "Cooling Water Temperature Rise (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -8.34488871360276,
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 0.01097093653917717,
+      "powers": {
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 2.5218041651470343e-05,
+      "powers": {
+        "Gross Electrical Output (MWg)": 2
+      }
+    },
+    {
+      "coef": -2.6321807004535483e-06,
+      "powers": {
+        "Gross Electrical Output (MWg)": 1,
+        "As-Delivered Primary Fuel Cost ($/ton)": 1
+      }
+    },
+    {
+      "coef": -6.888267093917807e-05,
+      "powers": {
+        "Gross Electrical Output (MWg)": 1,
+        "Cooling Water Temperature Rise (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.00014579206353031187,
+      "powers": {
+        "Gross Electrical Output (MWg)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 0.00016381983961210903,
+      "powers": {
+        "Gross Electrical Output (MWg)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 4.682272160689093e-06,
+      "powers": {
+        "As-Delivered Primary Fuel Cost ($/ton)": 2
+      }
+    },
+    {
+      "coef": 0.0007315604780138909,
+      "powers": {
+        "As-Delivered Primary Fuel Cost ($/ton)": 1,
+        "Cooling Water Temperature Rise (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -0.0063129965461533365,
+      "powers": {
+        "As-Delivered Primary Fuel Cost ($/ton)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -0.00028839167843419704,
+      "powers": {
+        "As-Delivered Primary Fuel Cost ($/ton)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": -0.03166052124577286,
+      "powers": {
+        "Cooling Water Temperature Rise (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 0.011776619624601277,
+      "powers": {
+        "Cooling Water Temperature Rise (\u00b0F)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 0.024391997327554295,
+      "powers": {
+        "Cooling Water Temperature Rise (\u00b0F)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 0.044962927014111816,
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": 0.016958091943334877,
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": -0.040352038832953026,
+      "powers": {
+        "Amine Scrubber Power Requirement (% MWg)": 2
+      }
+    }
+  ]
+}
