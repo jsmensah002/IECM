@@ -6,7 +6,7 @@ Baseline Case Definition: In Exhibit ES-1 (Case configuration summary, Report Pa
 
 CO2 Emission Rate value: In Exhibit 3-7 (Case 1 air emissions, Report Page 64), plant stack emissions (CO2^B) are reported as 9.3 lb/lb H2.
 
-Levelized Cost of H2 Production ($0.48/lb H2 in 2018 USD / $0.65/lb H2 in 2022 USD): In Exhibit ES-5 (Cost summary for all cases, Report Page 11), the plant-gate LCOH (excluding T&S) for Case 1 is $1.06/kg H2 (in 2018 USD). The excluding T&S metric is used because a reference plant without CCUS has no downstream CO2 transport and storage (T&S = $0.00) and aligns with IECM's plant-gate production cost boundary:
+Levelized Cost of H2 Production value: In Exhibit ES-5 (Cost summary for all cases, Report Page 11), the LCOH (excluding T&S) for Case 1 is $1.06/kg H2 (in 2018 USD). The excluding T&S metric is used because a reference plant without CCUS has no downstream CO2 transport and storage (T&S = $0.00):
 
 	• 2018 USD basis: $1.06/kg H2 / 2.20462 lb/kg = $0.48/lb H2
 	• 2022 USD basis (escalated via CEPCI): $0.65/lb H2
