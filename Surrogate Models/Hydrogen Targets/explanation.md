@@ -1,3 +1,16 @@
+# Hydrogen's Reference Plant Baseline
+
+Because the IECM 14.0 beta Hydrogen module only simulates Steam Methane Reforming (SMR) with carbon capture, the baseline values for the Reference Plant were sourced from: [the NETL report Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies (DOE/NETL-2022/3241):](https://www.netl.doe.gov/projects/files/ComparisonofCommercialStateofArtFossilBasedHydrogenProductionTechnologies_041222.pdf)
+
+Baseline Case Definition: In Exhibit ES-1 (Case configuration summary, Report Page 2), Case 1 is defined as a natural gas SMR reforming plant with 0% CO2 capture.
+
+CO2 Emission Rate value: In Exhibit 3-7 (Case 1 air emissions, Report Page 64), plant stack emissions (CO2^B) are reported as 9.3 lb/lb H2.
+
+Levelized Cost of H2 Production ($0.48/lb H2 in 2018 USD / $0.65/lb H2 in 2022 USD): In Exhibit ES-5 (Cost summary for all cases, Report Page 11), the plant-gate LCOH (excluding T&S) for Case 1 is $1.06/kg H2 (in 2018 USD). The excluding T&S metric is used because a reference plant without CCUS has no downstream CO2 transport and storage (T&S = $0.00) and aligns with IECM's plant-gate production cost boundary:
+
+	• 2018 USD basis: $1.06/kg H2 / 2.20462 lb/kg = $0.48/lb H2
+	• 2022 USD basis (escalated via CEPCI): $0.65/lb H2
+
 # Derived columns: Hydrogen dataset
 
 Two columns are computed from IECM outputs rather than pulled directly, because the hydrogen (14.0 beta) module does not report them in a form consistent with the power plants.
