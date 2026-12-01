@@ -1,0 +1,911 @@
+{
+  "intercept": 122.55626981230284,
+  "degree": 4,
+  "terms": [
+    {
+      "coef": 1.8433291839649555,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.13109754168745236,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1
+      }
+    },
+    {
+      "coef": 0.31887851263170236,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -1.0722793589435735,
+      "powers": {
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 3.146786933926951,
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.005132798297065481,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 0.019113879572459126,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1
+      }
+    },
+    {
+      "coef": 0.014708672581919812,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 0.12039066077969533,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 0.06698824661821237,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.0020269024939314853,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2
+      }
+    },
+    {
+      "coef": -0.004271985375353779,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 0.005676167034621935,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 0.044907343040034,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.0008152774543419004,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": -0.017204982827623054,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 0.02569239502148761,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -0.2092785112951945,
+      "powers": {
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": 0.14359524489804995,
+      "powers": {
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.03699821177370016,
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 4.477110903136908e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 3
+      }
+    },
+    {
+      "coef": -6.001891675746464e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "As-Delivered Coal Cost ($/ton)": 1
+      }
+    },
+    {
+      "coef": 5.7388139123727126e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 0.00040544929417708097,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": -0.0007249155784888308,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.0002179814630000017,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 2
+      }
+    },
+    {
+      "coef": 0.00011408097937856276,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 0.00017826857925037708,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 0.0010415344831980987,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.00010886516959615759,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": 0.0005982216604746173,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 0.00016526860027295744,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.002853654443945938,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": 0.007347190381675114,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -0.0009027039531797109,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 1.5580052627946163e-05,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 3
+      }
+    },
+    {
+      "coef": 5.515160861402154e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -0.001021788516358406,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 0.00033950723033325655,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -0.00013358482604152873,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": 0.00029360682342400137,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 0.0005339028895770461,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.003379453393936783,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": -0.00011400950951748169,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.00013050508709708621,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 5.67628114356611e-06,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 3
+      }
+    },
+    {
+      "coef": -6.520617370423622e-05,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 2,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 1.439203818019808e-05,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -0.006937149846105459,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": 0.002300107606142386,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.00024176882449334497,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": -0.007535428540956801,
+      "powers": {
+        "Power Requirement (% MWg)": 3
+      }
+    },
+    {
+      "coef": 0.003619686714012829,
+      "powers": {
+        "Power Requirement (% MWg)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 0.00034437750184805436,
+      "powers": {
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 9.956818382370679e-05,
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 3
+      }
+    },
+    {
+      "coef": 1.6334381283870358e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 4
+      }
+    },
+    {
+      "coef": -2.32877477073593e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 3,
+        "As-Delivered Coal Cost ($/ton)": 1
+      }
+    },
+    {
+      "coef": 8.370927890720408e-07,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 3,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 2.79755474138838e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 3,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": -2.42107580376738e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 3,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -7.080469821595976e-07,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "As-Delivered Coal Cost ($/ton)": 2
+      }
+    },
+    {
+      "coef": -1.2817307967259414e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -2.0205580700037105e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": -6.221325959504167e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 7.627570236569761e-07,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": -3.5127188952151243e-07,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": -1.5148849738512567e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -2.494588529924414e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": 4.235596993557318e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -9.388226394872882e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 3.137432508493325e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 3
+      }
+    },
+    {
+      "coef": 2.073795913129312e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -2.0569005928032935e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 9.281265969257736e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -2.365221265025238e-07,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": -5.231205052195771e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 7.002543706718904e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -2.746123076863989e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": 7.64854793643963e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -2.9984267041325904e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 9.723421393571903e-07,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 3
+      }
+    },
+    {
+      "coef": 2.0851907133494553e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 2,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": -5.0253461531628235e-06,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -6.429398763621481e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": 5.945251783170218e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -2.2922282715943706e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 5.4344616633283375e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Power Requirement (% MWg)": 3
+      }
+    },
+    {
+      "coef": 0.0006921304678336228,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Power Requirement (% MWg)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -0.00010111279325517604,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": -4.349970655838616e-05,
+      "powers": {
+        "Ambient Air Temperature (Dry Bulb Average) (\u00b0F)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 3
+      }
+    },
+    {
+      "coef": -3.993577068377975e-07,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 4
+      }
+    },
+    {
+      "coef": 7.924014530220294e-07,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 3,
+        "CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -3.0953155795385754e-05,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 3,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 1.196756225692898e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 3,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -9.917155169674015e-07,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": -4.8457981817686505e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 7.243769404257858e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -6.812114514178022e-05,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": -6.894947025548693e-05,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -8.834313542636387e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": -1.9792619936700775e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 3
+      }
+    },
+    {
+      "coef": 3.1175893394064128e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 2,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": 3.1554881006436956e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 2.938118530395894e-05,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": 3.748940081879103e-05,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 2.5200324536937466e-06,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": 0.0007738785206793284,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 3
+      }
+    },
+    {
+      "coef": -0.00016392034074350355,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -8.158409496922177e-05,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": -2.141804143108039e-05,
+      "powers": {
+        "As-Delivered Coal Cost ($/ton)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 3
+      }
+    },
+    {
+      "coef": 1.3202673683144e-07,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 4
+      }
+    },
+    {
+      "coef": 9.329782483906552e-07,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 3,
+        "Power Requirement (% MWg)": 1
+      }
+    },
+    {
+      "coef": -2.9682122709437498e-06,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 3,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -9.441182557637068e-05,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 2,
+        "Power Requirement (% MWg)": 2
+      }
+    },
+    {
+      "coef": 2.1957084681685878e-05,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 2,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -3.0100672934730667e-06,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": -0.0006865541756123735,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 3
+      }
+    },
+    {
+      "coef": 9.558883008439423e-05,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": 1.768948827356385e-05,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": -3.3413748350101053e-06,
+      "powers": {
+        "CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 3
+      }
+    },
+    {
+      "coef": 0.0011845483024748881,
+      "powers": {
+        "Power Requirement (% MWg)": 4
+      }
+    },
+    {
+      "coef": 0.0005816366145631907,
+      "powers": {
+        "Power Requirement (% MWg)": 3,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      }
+    },
+    {
+      "coef": -0.00023749014093000747,
+      "powers": {
+        "Power Requirement (% MWg)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      }
+    },
+    {
+      "coef": -9.58665708152506e-05,
+      "powers": {
+        "Power Requirement (% MWg)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 3
+      }
+    },
+    {
+      "coef": -1.3063372141005066e-05,
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 4
+      }
+    }
+  ]
+}
