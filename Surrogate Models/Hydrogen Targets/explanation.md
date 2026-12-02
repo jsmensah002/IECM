@@ -24,9 +24,7 @@ $1.06/kg H2 / 2.20462 lb/kg = $0.4808/lb H2 (in 2018 USD)
 
    Calculation: $0.4808/lb H2 * (816.0 / 603.1) = $0.6505/lb H2 (rounded to $0.65/lb H2)
 
-# Derived columns: Hydrogen dataset
-
-Two columns are computed from IECM outputs rather than pulled directly, because the hydrogen (14.0 beta) module does not report them in a form consistent with the power plants.
+# Hydrogen dataset
 
 ## CO2 Captured (tons/hr)
 
@@ -47,7 +45,7 @@ Both figures cover the same year, so the year cancels and dividing gives a rate 
         ÷ 1.10231 (short ton/tonne)
         ÷ 1,000,000 (tonne/million tonne)
 
-It was later discovered that "CO2 Product (tons/hr)" is the plant's total CO2
+But then it was later discovered that "CO2 Product (tons/hr)" is the plant's total CO2
 captured, so the whole plant's hourly capture rate can be read directly from
 "CO2 Product (tons/hr)" instead of deriving it from Annual CO2 Captured. This was
 verified across all four plants:
