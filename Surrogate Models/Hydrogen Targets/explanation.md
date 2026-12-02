@@ -28,15 +28,13 @@ $1.06/kg H2 / 2.20462 lb/kg = $0.4808/lb H2 (in 2018 USD)
 
 ## CO2 Captured (tons/hr)
 
-IECM reports hydrogen CO2 annually, and its direct "CO2 Captured (tons/hr)" output does not match the plant's total annual capture. This is because from the hydrogen uncertainty export file (Hydrogen_uncertainty_export.txt), the direct "CO2 Captured (tons/hr)" output equals "CO2 Captured from MEA" (confirmed identical across all rows), i.e. only the flue-gas stream, not the whole plant.
-To get a whole-plant hourly rate, Annual CO2 Captured is divided by Annual Operating Hours, then converted from metric tonnes to short tons:
+In IECM, hydrogen's "CO2 Captured (tons/hr)" output does not match the plant's total annual capture. This is because from the hydrogen uncertainty export file (Hydrogen_uncertainty_export.txt), the direct "CO2 Captured (tons/hr)" output equals "CO2 Captured from MEA" (confirmed identical across all rows), i.e. only the flue-gas stream, not the whole plant.
+To get a whole-plant hourly rate, the Annual CO2 Captured can divided by the Annual Operating Hours, then converted from metric tonnes to short tons:
 
     CO2 Captured (tons/hr) =
         Annual CO2 Captured (million tonne/yr) × 1,000,000 (tonne/million tonne)
         ÷ Annual Operating Hours (hours/year)
         × 1.10231 (short ton/tonne)
-
-Both figures cover the same year, so the year cancels and dividing gives a rate in metric tonnes per hour. The 1.10231 then converts metric tonnes to short tons, because the power plants report CO2 Removed in short tons.
 
 **Another finding:** Annualizing "CO2 Product (tons/hr)" reproduces the reported "Annual CO2 Captured (million tonne/yr)" (to 5 decimal places & agreeing to within 2×10⁻⁶ million tonne/yr across all rows):
 
