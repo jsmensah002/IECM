@@ -59,10 +59,36 @@ verified across all four plants:
   3×10⁻⁴ tons/hr. The "CO2 Captured (tons/hr)" output here is = the "CO2 Captured from MEA (tons/hr)"
 
 ## Cost of CO2 Captured (dollar/ton)
-The hydrogen module provides no cost of CO2 captured, so it is derived (in progress, to be updated soon ......)
+The hydrogen module provides no cost of CO2 captured, so it must be derived:
 
+(LCOH stands for the Levelized Cost of Hydrogen)
 
+Cost of CO2 Captured ($/ton CO2) = [LCOH_capture (excluding CO2 transport & storage) - LCOH_reference_without_capture] * (Annual H2 Production / Annual CO2 Captured) * 2000
 
+Cost of CO2 Captured ($/ton CO2) = [Hydrogen Production Cost: Total Cost: Levelized Cost ($/lb H2) - Variable O&M Cost: CO2 T&S: O&M Cost ($/lb H2) - LCOH_reference_without_capture] * [Performance Parameter: Annual H2 Production (million tonne/yr) / Performance Parameter: Annual CO2 Captured (million tonne/yr) ] * [2000 lb / 1 ton]
+
+LCOH_reference  = $0.6505/lb H2 (from Hydrogen's Reference Plant Baseline in this doc)
+
+Units cancellations for the Cost of CO2 Captured ($/ton) below:
+
+1. Start with the cost difference divided by the capture ratio:
+    ($ / lb H2) * [(million tonnes H2 / yr) / (million tonnes CO2 / yr)]
+
+2. Cancel 'yr' inside the denominator:
+    ($ / lb H2) * (million tonnes H2 / million tonnes CO2)
+
+3. Cancel 'million tonnes' (since 1 million tonnes = 2,204,622,620 lb for both H2 and CO2):
+    ($ / lb H2) * (2,204,622,620 lb H2 / 2,204,622,620 lb CO2)
+    The numbers (2,204,622,620) cancel out, leaving:
+    ($ / lb H2) * (lb H2 / lb CO2)
+
+ 4. Cancel 'lb H2' on the top and bottom:
+    $ / lb CO2
+
+ 5. Multiply by (2,000 lb CO2 / 1 ton CO2) to convert from pounds to US short tons:
+    ($ / lb CO2) * (2,000 lb CO2 / 1 ton CO2)
+    'lb CO2' cancels out, leaving the final unit:
+    $/ton CO2
 
 ## Water Consumption (tons/hr)
 
