@@ -59,7 +59,7 @@ verified across all four plants:
   3×10⁻⁴ tons/hr. The "CO2 Captured (tons/hr)" output here is = the "CO2 Captured from MEA (tons/hr)"
 
 ## Cost of CO2 Captured (dollar/ton)
-The hydrogen module provides no cost of CO2 captured, so it is derived (in progress ......)
+The hydrogen module provides no cost of CO2 captured, so it is derived (in progress, to be updated soon ......)
 
 
 
