@@ -67,7 +67,7 @@ Cost of CO2 Captured (dollar/ton CO2) = [LCOH_capture (excluding CO2 transport &
 
 Cost of CO2 Captured (dollar/ton CO2) = [Hydrogen Production Cost: Total Cost: Levelized Cost (dollar/lb H2) - Variable O&M Cost: CO2 T&S: O&M Cost (dollar/lb H2) - LCOH_reference_without_capture] * [Performance Parameter: Annual H2 Production (million tonne/yr) / Performance Parameter: Annual CO2 Captured (million tonne/yr) ] * [2000 lb / 1 ton]
 
-LCOH_reference  = $0.6505/lb H2 (from Hydrogen's Reference Plant Baseline in this doc)
+LCOH_reference  = $0.6505/lb H2 (from Hydrogen's Reference Plant Baseline section in this doc)
 
 Units cancellations for the Cost of CO2 Captured ($/ton) below:
 
