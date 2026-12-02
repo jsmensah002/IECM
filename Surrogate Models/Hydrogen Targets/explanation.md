@@ -24,7 +24,7 @@ $1.06/kg H2 / 2.20462 lb/kg = $0.4808/lb H2 (in 2018 USD)
 
    Calculation: $0.4808/lb H2 * (816.0 / 603.1) = $0.6505/lb H2 (rounded to $0.65/lb H2)
 
-# Hydrogen dataset
+# Hydrogen's dataset
 
 ## CO2 Captured (tons/hr)
 
