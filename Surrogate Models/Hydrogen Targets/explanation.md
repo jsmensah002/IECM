@@ -36,7 +36,7 @@ To get a whole-plant hourly rate, the Annual CO2 Captured can divided by the Ann
         ÷ Annual Operating Hours (hours/year)
         × 1.10231 (short ton/tonne)
 
-**Another finding:** Annualizing "CO2 Product (tons/hr)" reproduces the reported "Annual CO2 Captured (million tonne/yr)" (to 5 decimal places & agreeing to within 2×10⁻⁶ million tonne/yr across all rows):
+Annualizing "CO2 Product (tons/hr)" also reproduces the reported "Annual CO2 Captured (million tonne/yr)" (to 5 decimal places & agreeing to within 2×10⁻⁶ million tonne/yr across all rows):
 
     Annual CO2 Captured (million tonne/yr) =
         CO2 Product (tons/hr) × Annual Operating Hours (hours/year)
