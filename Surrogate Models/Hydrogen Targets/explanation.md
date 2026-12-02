@@ -71,7 +71,7 @@ LCOH_reference  = $0.6505/lb H2 (from Hydrogen's Reference Plant Baseline in thi
 
 Units cancellations for the Cost of CO2 Captured ($/ton) below:
 
-1. Start with the cost difference divided by the capture ratio:
+1. Start with the cost difference multiplied by the capture ratio:
     ($ / lb H2) * [(million tonnes H2 / yr) / (million tonnes CO2 / yr)]
 
 2. Cancel 'yr' inside the denominator:
