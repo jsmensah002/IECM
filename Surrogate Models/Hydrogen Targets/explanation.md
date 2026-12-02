@@ -63,9 +63,9 @@ The hydrogen module provides no cost of CO2 captured, so it must be derived:
 
 (LCOH stands for the Levelized Cost of Hydrogen)
 
-Cost of CO2 Captured ($/ton CO2) = [LCOH_capture (excluding CO2 transport & storage) - LCOH_reference_without_capture] * (Annual H2 Production / Annual CO2 Captured) * 2000
+Cost of CO2 Captured (dollar/ton CO2) = [LCOH_capture (excluding CO2 transport & storage) - LCOH_reference_without_capture] * (Annual H2 Production / Annual CO2 Captured) * 2000
 
-Cost of CO2 Captured ($/ton CO2) = [Hydrogen Production Cost: Total Cost: Levelized Cost ($/lb H2) - Variable O&M Cost: CO2 T&S: O&M Cost ($/lb H2) - LCOH_reference_without_capture] * [Performance Parameter: Annual H2 Production (million tonne/yr) / Performance Parameter: Annual CO2 Captured (million tonne/yr) ] * [2000 lb / 1 ton]
+Cost of CO2 Captured (dollar/ton CO2) = [Hydrogen Production Cost: Total Cost: Levelized Cost (dollar/lb H2) - Variable O&M Cost: CO2 T&S: O&M Cost (dollar/lb H2) - LCOH_reference_without_capture] * [Performance Parameter: Annual H2 Production (million tonne/yr) / Performance Parameter: Annual CO2 Captured (million tonne/yr) ] * [2000 lb / 1 ton]
 
 LCOH_reference  = $0.6505/lb H2 (from Hydrogen's Reference Plant Baseline in this doc)
 
