@@ -14,7 +14,7 @@ Levelized Cost of H2 Production value: In Exhibit ES-5 (Cost summary for all cas
 The $0.65/lb H2 figure was calculated by converting NETL's 2018 metric cost into pounds and scaling it to 2022 dollars using the Chemical Engineering Plant Cost Index (CEPCI):
 1. Convert kilograms to pounds (2018 USD):
 $1.06/kg H2 / 2.20462 lb/kg = $0.4808/lb H2 (in 2018 USD)
-2. Escalate from 2018 USD to 2022 USD using CEPCI:
+2. Escalate from 2018 USD to 2022 USD using CEPCI because all costs are in 2022 USD when simulating low carbon hydrogen production & transportation in IECM:
 
    2018 Annual CEPCI: 603.1
 
