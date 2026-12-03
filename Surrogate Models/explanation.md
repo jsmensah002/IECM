@@ -18,7 +18,7 @@ If a target is built from its inputs using only +, −, *, and whole-number powe
 
 **Cost of CO2 captured differs by plant.** PC cost of CO2 captured is driven by gross electrical output, IGCC plant by as delivered coal cost, NGCC and Hydrogen plants by natural gas price.
 
-(Negative values for Cost of CO₂ Captured occur when favorable operating conditions such as low fuel prices or high capacity factors make the CCUS-equipped plant cheaper to operate than the reference plant baseline)
+(Negative values for Cost of CO₂ Captured occur when favorable operating conditions such as low fuel prices or high capacity factors make the CCUS-equipped plant cheaper to operate than the reference plant baseline. In IECM, the reference plant baseline values are held constant, not varied)
 
 **Water consumption** In PC, NGCC and IGCC, water consumption is driven mainly by the cooling water temperature change (rise/drop). Cooling tower temperature change is the difference between the cooling water's inlet and outlet temperatures: it shows up as a "rise" where the water heats up passing through the plant and as a "drop" where it cools back down in the tower.
 
