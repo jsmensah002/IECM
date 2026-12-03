@@ -64,7 +64,7 @@ Using NGCC as an example:
     capt   = df["Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)"]
     df["New Cost of CO2 Captured ($/ton)"] = ((coe_ex - df["ref_COE"]) / capt) * 2
 
-For NGCC: A = 22.411380924170146, B = 6.70697846767662. Per plant, swap the fuel column: PC As-Delivered Primary Fuel Cost ($/ton), IGCC As-Delivered Coal Cost ($/ton), NGCC Natural Gas Cost ($/mscf).
+For NGCC: A = 22.411380924170146, B = 6.70697846767662. Per plant, swap the fuel column: `PC As-Delivered Primary Fuel Cost ($/ton)`, `IGCC As-Delivered Coal Cost ($/ton)`, `NGCC Natural Gas Cost ($/mscf)`.
 
 ## Verification (NGCC)
 
