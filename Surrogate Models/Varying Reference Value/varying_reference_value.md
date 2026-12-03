@@ -85,7 +85,7 @@ The fit above uses only fuel. To add inputs later without manual B, C, D bookkee
     from sklearn.linear_model import LinearRegression
 
     feats = [
-        ("Natural Gas Cost ($/mscf)",                         lambda s: s),          # linear (column as-is)
+        ("Natural Gas Cost ($/mscf)",                         lambda s: s),         # linear (lambda s:s means keep column as it is)
         # ("Capacity Factor (%)",                             lambda s: 1/(s/100)),  # 1/CF, e.g. 1/0.85 if CF is 85%
         # ("Ambient Air Temperature (Dry Bulb Average) (°F)", lambda s: s),          # linear
     ]
