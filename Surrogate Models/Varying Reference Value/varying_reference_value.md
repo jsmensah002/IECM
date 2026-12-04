@@ -47,7 +47,7 @@ Several inputs move the capture plant's COE, but `ref_coe` stays a single fixed 
 
 ## The fix: a reference that varies per row
 
-After running the capture-configured plant, run the same plant with capture off over the same input ranges, and read its no-capture COE as the Revenue Required per MWh. In principle you vary the same inputs, but since SHAP showed fuel as the dominant driver, only the fuel input was varied for this reference run. Fit the no-capture COE against fuel as a line, then recompute the cost per row. Using NGCC as an example.
+After running the capture-configured plant, run the same plant with capture off and read its no-capture COE as the Revenue Required per MWh. In principle you vary all the same inputs, but since SHAP showed fuel as the dominant driver across all four plants, only fuel was varied for this reference run, over the same range it had in the capture run. Fit the no-capture COE against fuel as a line, then recompute the cost per row. Using NGCC as an example:
 
 Previous approach (fixed `ref_coe`):
 
@@ -102,7 +102,7 @@ The fit above uses only fuel. To add inputs later without manual B, C, D bookkee
     capt   = df["Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)"]
     df["New Cost of CO2 Captured ($/ton)"] = ((coe_ex - df["ref_COE"]) / capt) * 2
 
-Picking a transform for a new input: default to linear. Plot the input against the target (no-capture COE). A straight line means linear (`s`); a curve that bends down and flattens means `1/s`; a compounding shape means try `log(s)`. Confirm with the fit: a high R-squared with random residuals means keep it; a curve in the residuals means the transform is wrong.
+Plot the input against the target (no-capture COE); only inputs that were varied in that run show a shape. A straight line means linear (`s`); a curve that bends down and flattens means `1/s`; a compounding shape means try `log(s)`. Confirm with the fit: a high R-squared with random residuals means keep it; a curve in the residuals means the transform is wrong.
 
 This diagnostic plot shows each input against the target so you can read its shape (only inputs that actually vary show a spread):
 
