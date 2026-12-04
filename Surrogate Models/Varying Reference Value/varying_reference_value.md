@@ -102,7 +102,7 @@ The fit above uses only fuel. To add inputs later without manual B, C, D bookkee
     capt   = df["Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)"]
     df["New Cost of CO2 Captured ($/ton)"] = ((coe_ex - df["ref_COE"]) / capt) * 2
 
-Picking a transform for a new input: default to linear. Plot the input against the no-capture COE. A straight line means linear (`s`); a curve that bends down and flattens means `1/s`; a compounding shape means try `log(s)`. Confirm with the fit: a high R-squared with random residuals means keep it; a curve in the residuals means the transform is wrong.
+Picking a transform for a new input: default to linear. Plot the input against the target (no-capture COE). A straight line means linear (`s`); a curve that bends down and flattens means `1/s`; a compounding shape means try `log(s)`. Confirm with the fit: a high R-squared with random residuals means keep it; a curve in the residuals means the transform is wrong.
 
 This diagnostic plot shows each input against the target so you can read its shape (only inputs that actually vary show a spread):
 
