@@ -1,4 +1,4 @@
-# Cost of CO2 Captured: varying-reference reference plant
+# Cost of CO2 Captured: varying reference plant
 
 To compute the cost of CO2 captured, IECM needs a reference plant. A full simulation is run with capture, then the same configuration without capture, and the cost of capture is the capture plant's extra cost over that no-capture reference, per ton of CO2. For the power plants IECM holds the no-capture value on a Reference Plant screen; the 14.0-beta hydrogen plant cannot run without capture, so its reference comes from literature instead.
 
