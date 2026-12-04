@@ -61,8 +61,8 @@ To avoid manual B, C, D bookkeeping as inputs are added, use a list-driven fit: 
 
     feats = [
     ("<input column>", lambda s: s),  
-                                       #   s: a tight band on the STRAIGHT line = linear, leave it as s (no transform)
-                                       #   1/s: s is curved, band bends down and flattens (economies of scale)
+                                       #   s: a tight band on the STRAIGHT line = linear, leave it as s (no transform needed)
+                                       #   1/s: s is curved, band bends down and flattens
                                        #   np.log(s): s is curved, compounding rise
                                        #   scattered cloud: too noisy to read by eye, so just test all three and compare R2
     # ("<another input>", lambda s: 1/s),   # one entry per input]
