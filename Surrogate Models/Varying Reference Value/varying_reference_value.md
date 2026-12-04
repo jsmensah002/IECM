@@ -65,8 +65,7 @@ To avoid manual B, C, D bookkeeping as inputs are added, use a list-driven fit: 
                                        #   1/s: s is curved - band bends down and flattens (economies of scale)
                                        #   np.log(s): s is curved - compounding rise
                                        #   scattered cloud: too noisy to read by eye, so just test all three and compare R2
-    # ("<another input>", lambda s: 1/s),   # one entry per input
-]
+    # ("<another input>", lambda s: 1/s),   # one entry per input]
 
     X = np.column_stack([f(ref_df[c]) for c, f in feats])
     fit = LinearRegression().fit(X, ref_df["Technology: Total: Revenue Required ($/MWh)"])
