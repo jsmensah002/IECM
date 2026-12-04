@@ -79,15 +79,18 @@ Per plant, swap the fuel column: PC `As-Delivered Primary Fuel Cost ($/ton)`, IG
 
 ### Selecting inputs and transforms automatically
 
-Picking each input's transform by eye is slow and misses the joint optimum (the best transform for one input depends on the others). Instead, brute-force every transform combination and keep the best combined R-squared. Each fit is a 200-row regression, so even many inputs stay fast (10 inputs x 3 transforms is ~59,000 fits, a few seconds).
+Picking each input's transform by eye is slow and misses the joint optimum (the best transform for one input depends on the others). The selection has two steps: (1) brute-force the transforms to get the best combined fit, then (2) decide which inputs to keep by cross-validation, not by training R-squared.
+
+**Step 1 — search the transforms.** Try every transform combination and keep the best combined R-squared. Each fit is a 200-row regression, so even many inputs stay fast (10 inputs x 3 transforms is ~59,000 fits, a few seconds).
 
     import numpy as np
     from itertools import product
     from sklearn.linear_model import LinearRegression
+    from sklearn.model_selection import cross_val_score
 
     transforms = {
         "s":   lambda s: s,          # linear
-        "1/s": lambda s: 1.0 / s,    # economies of scale (gross output), capacity factor as 1/(s/100)
+        "1/s": lambda s: 1.0 / s,    # economies of scale (gross output); capacity factor as 1/(s/100)
         "log": lambda s: np.log(s),  # compounding rise
     }
 
@@ -114,19 +117,23 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
             best = (r2, combo)
 
     r2, combo = best
-    print(f"best combined R2: {r2:.5f}")
+    print(f"best combined (training) R2: {r2:.5f}")
     for n, c in zip(combo, inputs):
         print(f"   {c}  ->  {n}")
 
-The search finds the transforms but will not drop an input: adding a feature never lowers training R-squared, so a useless input can still show up in the "best" combo. A separate drop test decides inclusion. Remove each input in turn and see how much R-squared falls:
+**Step 2 — decide inclusion by cross-validation.** Training R-squared never falls when a feature is added, so a higher combined R-squared is not evidence the feature belongs — it is arithmetic. The real test is whether an input improves the fit on rows it did not see. Compare 5-fold cross-validated R-squared with and without each input:
 
-    full = [apply_tf(n, c) for n, c in zip(combo, inputs)]
+    cols = [apply_tf(n, c) for n, c in zip(combo, inputs)]
+    full_cv = cross_val_score(LinearRegression(), np.column_stack(cols), y, cv=5, scoring="r2").mean()
+    print(f"all inputs: 5-fold CV R2 = {full_cv:.5f}")
     for i, c in enumerate(inputs):
-        X = np.column_stack([v for j, v in enumerate(full) if j != i])
-        drop_r2 = LinearRegression().fit(X, y).score(X, y)
-        print(f"   without {c:45s}: R2 {drop_r2:.5f}  (drop = {r2 - drop_r2:+.5f})")
+        X  = np.column_stack([v for j, v in enumerate(cols) if j != i])
+        cv = cross_val_score(LinearRegression(), X, y, cv=5, scoring="r2").mean()
+        print(f"   without {c:45s}: CV R2 {cv:.5f}  (change = {full_cv - cv:+.5f})")
 
-Read the drop values: keep an input whose removal costs more than about 0.01 R-squared, and drop one whose removal costs about 0.001 or less (noise floor). Fuel always carries the fit (removing it drops R-squared by ~0.9). The secondary inputs are plant-dependent: cooling water rise, for instance, can add a few hundredths for one plant and be pure noise (drop ~0.0001) for another, so the test — not a fixed input list — decides.
+**The rule:** keep an input if removing it lowers the cross-validated R-squared (it carries real out-of-sample signal); drop it if the CV R-squared is unchanged or rises (its training-R-squared gain was in-sample inflation only). Do not use an absolute training-R-squared cutoff: when the fit is already near 1.0 there is very little variance left, so even a genuinely useful input shows only a tiny absolute gain — the cutoff would wrongly reject it. Read the reduction in unexplained variance (1 − R-squared), or just the CV change.
+
+Fuel always carries the fit (removing it collapses R-squared by ~0.9). The secondary inputs are plant-dependent, and this is exactly where cross-validation matters: an input whose removal costs ~0.001 of training R-squared can be real signal on one plant (CV improves, unexplained variance falls sharply) and pure in-sample inflation on another (CV flat). The CV check — not a fixed input list or an absolute threshold — makes the call, and makes it defensible: the model that generalizes best is the one kept, regardless of which has the highest in-sample R-squared.
 
 ## Verification
 
