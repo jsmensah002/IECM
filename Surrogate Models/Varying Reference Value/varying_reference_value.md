@@ -49,9 +49,7 @@ Several inputs move the capture plant's COE, but `ref_coe` stays a single fixed 
 
 After running the capture-configured plant, run the same plant with capture off and read its no-capture COE as `Technology: Total: Revenue Required ($/MWh)`. Fit that no-capture COE against the inputs, then recompute the cost per row.
 
-The inputs to fit on are not fixed — they are **whatever that no-capture run actually varied**. Only varied inputs leave a shape in the data; a held-fixed input adds nothing. So the input set is per plant: a run that varied only fuel is fit on fuel alone; a run that also varied gross output or capacity factor needs those too. Whatever moved in that plant's no-capture run and shows a shape goes into the fit.
-
-To avoid manual B, C, D bookkeeping as inputs are added, use a list-driven fit: each entry is a column and its transform (linear `lambda s: s`, `1/s` for economies of scale, `1/(s/100)` for capacity factor, `np.log(s)` for a compounding shape). The fit and the per-row apply use the same list, so the coefficients come out in order and nothing has to be rewired by hand.
+The inputs to fit on are not fixed — they are **whatever that no-capture run actually varied**. Only varied inputs leave a shape in the data; a held-fixed input adds nothing. So the input set is per plant: a run that varied only fuel is fit on fuel alone; a run that also varied gross output or capacity factor needs those too. Rather than guess each input's transform by eye, let a search pick them (next section), then apply the chosen `feats` row by row:
 
     import pandas as pd
     import numpy as np
@@ -59,15 +57,13 @@ To avoid manual B, C, D bookkeeping as inputs are added, use a list-driven fit: 
 
     ref_df = pd.read_csv("no_capture.csv")   # the NO-CAPTURE export (inputs varied)
 
+    # feats = the winning (column, transform) pairs from the search below
     feats = [
-    ("<input column>", lambda s: s),  
-                                       #   s: a tight band on the STRAIGHT line = linear, leave it as s (no transform needed)
-                                       #   1/s: s is curved, band bends down and flattens
-                                       #   np.log(s): s is curved, compounding rise
-                                       #   scattered cloud: too noisy to read by eye, so just test all three and compare R2
-    # ("<another input>", lambda s: 1/s),   # one entry per input]
+        ("<fuel column>",   lambda s: s),     # e.g. result of the automated search
+        # ("<another input>", lambda s: 1/s),
+    ]
 
-    X = np.column_stack([f(ref_df[c]) for c, f in feats])
+    X   = np.column_stack([f(ref_df[c]) for c, f in feats])
     fit = LinearRegression().fit(X, ref_df["Technology: Total: Revenue Required ($/MWh)"])
     print("combined-fit R2:", fit.score(X, ref_df["Technology: Total: Revenue Required ($/MWh)"]))
 
@@ -81,52 +77,56 @@ To avoid manual B, C, D bookkeeping as inputs are added, use a list-driven fit: 
 
 Per plant, swap the fuel column: PC `As-Delivered Primary Fuel Cost ($/ton)`, IGCC `As-Delivered Coal Cost ($/ton)`, NGCC `Natural Gas Cost ($/mscf)`.
 
-### Choosing the inputs and transforms
+### Selecting inputs and transforms automatically
 
-Two reads decide what goes in `feats`:
+Picking each input's transform by eye is slow and misses the joint optimum (the best transform for one input depends on the others). Instead, brute-force every transform combination and keep the best combined R-squared. Each fit is a 200-row regression, so even many inputs stay fast (10 inputs x 3 transforms is ~59,000 fits, a few seconds).
 
-- **Whether to include an input.** Fit fuel alone, then fuel plus the candidate. If the combined-fit R-squared rises, keep it; if it barely moves, drop it. Judge on the combined-fit R-squared, not single-input correlation — an input can correlate weakly with COE on its own yet still matter because it cleans up the residual fuel leaves behind.
-- **Which transform.** Plot the input against the no-capture COE. A tight straight band means linear (`s`); a tight band that bends down and flattens means `1/s`; a compounding rise means `np.log(s)`. A scattered cloud is too noisy to read by eye, so there just test `s`, `1/s`, and `log(s)` and keep the one with the highest combined R-squared.
+    import numpy as np
+    from itertools import product
+    from sklearn.linear_model import LinearRegression
 
-This diagnostic plot shows each input against the target so you can read its shape (only inputs that actually vary show a spread):
+    transforms = {
+        "s":   lambda s: s,          # linear
+        "1/s": lambda s: 1.0 / s,    # economies of scale (gross output), capacity factor as 1/(s/100)
+        "log": lambda s: np.log(s),  # compounding rise
+    }
 
-    import matplotlib.pyplot as plt
-
-    data   = ref_df
-    target = "Technology: Total: Revenue Required ($/MWh)"   # no-capture COE
-    inputs = [
+    inputs = [        # every input the no-capture run varied
         "<fuel column>",
         # "Gross Electrical Output (MWg)",
-        # "Capacity Factor (%)",
+        # "Cooling Water Temperature Rise (°F)",
     ]
+    target = "Technology: Total: Revenue Required ($/MWh)"   # no-capture COE
+    y = ref_df[target].astype(float)
 
-    y = data[target]
-    ncols = min(3, len(inputs))     # columns = number of inputs, capped at 3 (extras wrap to new rows)
-    nrows = int(np.ceil(len(inputs) / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(5*ncols, 4*nrows))
-    axes = np.atleast_1d(axes).ravel()
+    def apply_tf(name, col):
+        v = transforms[name](ref_df[col].astype(float))
+        return v if np.all(np.isfinite(v)) else None   # skip log(neg) / div-by-0
 
-    for ax, col in zip(axes, inputs):
-        x = data[col]
-        ax.scatter(x, y, s=12, alpha=0.5)
-        if x.std() > 0:                                  # skip held-fixed inputs
-            b, a = np.polyfit(x, y, 1)                   # linear reference line
-            xs = np.linspace(x.min(), x.max(), 100)
-            ax.plot(xs, a + b*xs, 'r-', lw=1.2, label="linear fit")
-            r = np.corrcoef(x, y)[0, 1]
-            r2 = r**2                                    # R2 of the single-input line = corr^2
-            ax.set_title(f"{col}\ncorr = {r:.2f}  |  R2 = {r2:.3f}", fontsize=9)
-            ax.legend(fontsize=8)
-        else:
-            ax.set_title(f"{col}\n(held fixed - no spread)", fontsize=9)
-        ax.set_xlabel(col, fontsize=8)
-        ax.set_ylabel("no-capture COE ($/MWh)", fontsize=8)
+    best = None
+    for combo in product(transforms, repeat=len(inputs)):
+        cols = [apply_tf(n, c) for n, c in zip(combo, inputs)]
+        if any(v is None for v in cols):
+            continue
+        X = np.column_stack(cols)
+        r2 = LinearRegression().fit(X, y).score(X, y)
+        if best is None or r2 > best[0]:
+            best = (r2, combo)
 
-    for ax in axes[len(inputs):]:                        # hide empty cells
-        ax.axis("off")
+    r2, combo = best
+    print(f"best combined R2: {r2:.5f}")
+    for n, c in zip(combo, inputs):
+        print(f"   {c}  ->  {n}")
 
-    fig.tight_layout()
-    plt.show()
+The search finds the transforms but will not drop an input: adding a feature never lowers training R-squared, so a useless input can still show up in the "best" combo. A separate drop test decides inclusion. Remove each input in turn and see how much R-squared falls:
+
+    full = [apply_tf(n, c) for n, c in zip(combo, inputs)]
+    for i, c in enumerate(inputs):
+        X = np.column_stack([v for j, v in enumerate(full) if j != i])
+        drop_r2 = LinearRegression().fit(X, y).score(X, y)
+        print(f"   without {c:45s}: R2 {drop_r2:.5f}  (drop = {r2 - drop_r2:+.5f})")
+
+Read the drop values: keep an input whose removal costs more than about 0.01 R-squared, and drop one whose removal costs about 0.001 or less (noise floor). Fuel always carries the fit (removing it drops R-squared by ~0.9). The secondary inputs are plant-dependent: cooling water rise, for instance, can add a few hundredths for one plant and be pure noise (drop ~0.0001) for another, so the test — not a fixed input list — decides.
 
 ## Verification
 
