@@ -76,7 +76,7 @@ New approach (varying `ref_coe`):
 
 For NGCC: A = 22.411380924170146, B = 6.70697846767662. Per plant, swap the fuel column: PC `As-Delivered Primary Fuel Cost ($/ton)`, IGCC `As-Delivered Coal Cost ($/ton)`, NGCC `Natural Gas Cost ($/mscf)`.
 
-### Adding more inputs to the reference (optional)
+### Adding more inputs to the reference
 
 The fit above uses only fuel. To add inputs later without manual B, C, D bookkeeping, use a list-driven version: each entry is a column and its transform (linear `lambda s: s`, or `1/(s/100)` for capacity factor). Only Natural Gas is active here; uncomment the others to add them.
 
