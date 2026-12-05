@@ -1,0 +1,380 @@
+Last login: Sat Dec  5 16:30:31 on ttys003
+jessesarpong-mensah@MacBookAir ~ % python3 parse_iecm.py
+Drag the IECM export into the terminal (or type its path): /Users/jessesarpong-mensah/Desktop/WYO/NGCC_Capture_Export.txt 
+
+Found 364 parameters in NGCC_Capture_Export.txt:
+
+     1. [Input] Gross Electrical Output (MWg)
+     2. [Input] Capacity Factor (%)
+     3. [Input] Natural Gas Cost ($/mscf)
+     4. [Input] Internal Electricity Price ($/MWh)
+     5. [Input] Natural Gas Cost ($/MBtu)
+     6. [Input] Adjusted Steam Cycle Heat Rate, HHV (Btu/kWh)
+     7. [Input] Cooling Water Temperature Rise (°F)
+     8. [Input] Total Steam Turbine Output (MWg)
+     9. [Input] Process Contingency Cost (C) (%PFC)
+    10. [Input] Electricity Price (Internal) ($/MWh)
+    11. [Input] Total Maintenance Cost (%TPC)
+    12. [Input] Absorber CO2 Removal Efficiency (%)
+    13. [Input] Amine Scrubber Power Requirement (% MWg)
+    14. [Input] Design Pipeline Flow (tons/yr)
+    15. [Input] Actual Pipeline Flow (tons/yr)
+    16. [Input] Project Average Injection Rate (Mt CO2/yr)
+    17. [Input] Design Maximum Injection Rate per Well (Mt CO2/yr)
+    18. [Input] Cooling Water Temperature Drop (°F)
+    19. [Input] Power Requirement (% MWg)
+    20. [Input] Water Withdrawal Factor (gal/MWh)
+    21. [Input] Water Consumption Factor (gal/MWh)
+    22. [Output] Performance Parameter: Net Electrical Output (MW)
+    23. [Output] Performance Parameter: Gross Plant Heat Rate, HHV (Btu/kWh)
+    24. [Output] Performance Parameter: Net Plant Heat Rate, HHV (Btu/kWh)
+    25. [Output] Performance Parameter: Annual Operating Hours (hours)
+    26. [Output] Performance Parameter: Annual Power Generation (BkWh/yr)
+    27. [Output] Performance Parameter: Net Plant Efficiency, HHV (%)
+    28. [Output] Plant Electricity Requirements: Turbine Generator Output (MW)
+    29. [Output] Plant Electricity Requirements: Net Turbine Output (MW)
+    30. [Output] Plant Electricity Requirements: Miscellaneous Power Block Use (MW)
+    31. [Output] Plant Electricity Requirements: Absorption CO2 Capture Use (MW)
+    32. [Output] Plant Electricity Requirements: Cooling Tower Use (MW)
+    33. [Output] Plant Electricity Requirements: Net Electrical Output (MW)
+    34. [Output] Plant Electricity Requirements: Amine Steam Use (Elec. Equiv.) (MW)
+    35. [Output] Chemical Inputs: Sorbent: Flow Rate (tons/hr)
+    36. [Output] Chemical Inputs: Activated Carbon: Flow Rate (tons/hr)
+    37. [Output] Chemical Inputs: Total Chemicals: Flow Rate (tons/hr)
+    38. [Output] Chemical Inputs: Process Water: Flow Rate (tons/hr)
+    39. [Output] Solid & Liquid Outputs: Scrubber Solids Disposed: Flow Rate (tons/hr)
+    40. [Output] Solid & Liquid Outputs: Captured CO2: Flow Rate (tons/hr)
+    41. [Output] Solid & Liquid Outputs: Total: Flow Rate (tons/hr)
+    42. [Output] Stack Gas Component: Carbon Dioxide (CO2): Flow Rate (tons/hr)
+    43. [Output] Stack Gas Component: Total Gases: Flow Rate (tons/hr)
+    44. [Output] Technology: CO2 Capture, Transport & Storage: PFC ($/kW-net)
+    45. [Output] Technology: Power Block: PFC ($/kW-net)
+    46. [Output] Technology: Subtotal: PFC ($/kW-net)
+    47. [Output] Technology: Cooling Tower: PFC ($/kW-net)
+    48. [Output] Technology: Total: PFC ($/kW-net)
+    49. [Output] Total Plant Costs: Process Facilities Capital (PFC): Capital Cost ($/kW-net)
+    50. [Output] Total Plant Costs: General Facilities Capital: Capital Cost ($/kW-net)
+    51. [Output] Total Plant Costs: Engineering & Home Office Fees: Capital Cost ($/kW-net)
+    52. [Output] Total Plant Costs: Process Contingency Cost: Capital Cost ($/kW-net)
+    53. [Output] Total Plant Costs: Project Contingency Cost: Capital Cost ($/kW-net)
+    54. [Output] Total Plant Costs: Interest Charges (AFUDC): Capital Cost ($/kW-net)
+    55. [Output] Total Plant Costs: Royalty Fees: Capital Cost ($/kW-net)
+    56. [Output] Total Plant Costs: Preproduction (Startup) Cost: Capital Cost ($/kW-net)
+    57. [Output] Total Plant Costs: Inventory (Working) Capital: Capital Cost ($/kW-net)
+    58. [Output] Total Plant Costs: Total Capital Requirement (TCR): Capital Cost ($/kW-net)
+    59. [Output] Total Plant Costs: Effective TCR: Capital Cost ($/kW-net)
+    60. [Output] Technology: CO2 Capture, Transport & Storage: Fixed O&M (M$/yr)
+    61. [Output] Technology: CO2 Capture, Transport & Storage: Variable O&M (M$/yr)
+    62. [Output] Technology: CO2 Capture, Transport & Storage: Total O&M (M$/yr)
+    63. [Output] Technology: CO2 Capture, Transport & Storage: Annualized Capital (M$/yr)
+    64. [Output] Technology: CO2 Capture, Transport & Storage: Total Levelized Annual Cost (M$/yr)
+    65. [Output] Technology: Power Block: Fixed O&M (M$/yr)
+    66. [Output] Technology: Power Block: Variable O&M (M$/yr)
+    67. [Output] Technology: Power Block: Total O&M (M$/yr)
+    68. [Output] Technology: Power Block: Annualized Capital (M$/yr)
+    69. [Output] Technology: Power Block: Total Levelized Annual Cost (M$/yr)
+    70. [Output] Technology: Subtotal: Fixed O&M (M$/yr)
+    71. [Output] Technology: Subtotal: Variable O&M (M$/yr)
+    72. [Output] Technology: Subtotal: Total O&M (M$/yr)
+    73. [Output] Technology: Subtotal: Annualized Capital (M$/yr)
+    74. [Output] Technology: Subtotal: Total Levelized Annual Cost (M$/yr)
+    75. [Output] Technology: Cooling Tower: Fixed O&M (M$/yr)
+    76. [Output] Technology: Cooling Tower: Variable O&M (M$/yr)
+    77. [Output] Technology: Cooling Tower: Total O&M (M$/yr)
+    78. [Output] Technology: Cooling Tower: Annualized Capital (M$/yr)
+    79. [Output] Technology: Cooling Tower: Total Levelized Annual Cost (M$/yr)
+    80. [Output] Technology: Land: Annualized Capital (M$/yr)
+    81. [Output] Technology: Land: Total Levelized Annual Cost (M$/yr)
+    82. [Output] Technology: Total: Fixed O&M (M$/yr)
+    83. [Output] Technology: Total: Variable O&M (M$/yr)
+    84. [Output] Technology: Total: Total O&M (M$/yr)
+    85. [Output] Technology: Total: Annualized Capital (M$/yr)
+    86. [Output] Technology: Total: Total Levelized Annual Cost (M$/yr)
+    87. [Output] Technology: CO2 Capture, Transport & Storage: Capital Required (M$)
+    88. [Output] Technology: CO2 Capture, Transport & Storage: Capital Required ($/kW-net)
+    89. [Output] Technology: CO2 Capture, Transport & Storage: Revenue Required (M$/yr)
+    90. [Output] Technology: CO2 Capture, Transport & Storage: Revenue Required ($/MWh)
+    91. [Output] Technology: Power Block: Capital Required (M$)
+    92. [Output] Technology: Power Block: Capital Required ($/kW-net)
+    93. [Output] Technology: Power Block: Revenue Required (M$/yr)
+    94. [Output] Technology: Power Block: Revenue Required ($/MWh)
+    95. [Output] Technology: Subtotal: Capital Required (M$)
+    96. [Output] Technology: Subtotal: Capital Required ($/kW-net)
+    97. [Output] Technology: Subtotal: Revenue Required (M$/yr)
+    98. [Output] Technology: Subtotal: Revenue Required ($/MWh)
+    99. [Output] Technology: Cooling Tower: Capital Required (M$)
+   100. [Output] Technology: Cooling Tower: Capital Required ($/kW-net)
+   101. [Output] Technology: Cooling Tower: Revenue Required (M$/yr)
+   102. [Output] Technology: Cooling Tower: Revenue Required ($/MWh)
+   103. [Output] Technology: Land: Capital Required (M$)
+   104. [Output] Technology: Land: Capital Required ($/kW-net)
+   105. [Output] Technology: Land: Revenue Required (M$/yr)
+   106. [Output] Technology: Land: Revenue Required ($/MWh)
+   107. [Output] Technology: Total: Capital Required (M$)
+   108. [Output] Technology: Total: Capital Required ($/kW-net)
+   109. [Output] Technology: Total: Revenue Required (M$/yr)
+   110. [Output] Technology: Total: Revenue Required ($/MWh)
+   111. [Output] Cooling Water (tons/hr)
+   112. [Output] Power Block Process Area Costs: Steam Turbine: Capital Cost ($/kW-net)
+   113. [Output] Power Block Process Area Costs: HRSG Feedwater System: Capital Cost ($/kW-net)
+   114. [Output] Power Block Process Area Costs: Process Facilities Capital: Capital Cost ($/kW-net)
+   115. [Output] Power Block Plant Costs: Process Facilities Capital: Capital Cost ($/kW-net)
+   116. [Output] Power Block Plant Costs: General Facilities Capital: Capital Cost ($/kW-net)
+   117. [Output] Power Block Plant Costs: Engineering & Home Office Fees: Capital Cost ($/kW-net)
+   118. [Output] Power Block Plant Costs: Process Contingency Cost: Capital Cost ($/kW-net)
+   119. [Output] Power Block Plant Costs: Project Contingency Cost: Capital Cost ($/kW-net)
+   120. [Output] Power Block Plant Costs: Interest Charges (AFUDC): Capital Cost ($/kW-net)
+   121. [Output] Power Block Plant Costs: Royalty Fees: Capital Cost ($/kW-net)
+   122. [Output] Power Block Plant Costs: Preproduction (Startup) Cost: Capital Cost ($/kW-net)
+   123. [Output] Power Block Plant Costs: Inventory (Working) Capital: Capital Cost ($/kW-net)
+   124. [Output] Power Block Plant Costs: Total Capital Requirement (TCR): Capital Cost ($/kW-net)
+   125. [Output] Power Block Plant Costs: Effective TCR: Capital Cost ($/kW-net)
+   126. [Output] Variable Cost Component: Natural Gas: Levelized O&M Cost ($/MWh)
+   127. [Output] Variable Cost Component: Internal Electricity Cost (*): Levelized O&M Cost ($/MWh)
+   128. [Output] Variable Cost Component: Total Variable Costs: Levelized O&M Cost ($/MWh)
+   129. [Output] Fixed Cost Component: Maintenance Labor: Levelized O&M Cost ($/MWh)
+   130. [Output] Fixed Cost Component: Maintenance Material: Levelized O&M Cost ($/MWh)
+   131. [Output] Fixed Cost Component: Administrative & Support Labor: Levelized O&M Cost ($/MWh)
+   132. [Output] Fixed Cost Component: Total Fixed Costs: Levelized O&M Cost ($/MWh)
+   133. [Output] Fixed Cost Component: Total O&M Costs: Levelized O&M Cost ($/MWh)
+   134. [Output] Cost Component: Annual Fixed Cost: M$/yr
+   135. [Output] Cost Component: Annual Variable Cost: M$/yr
+   136. [Output] Cost Component: Total Annual O&M Cost: M$/yr
+   137. [Output] Cost Component: Annualized Capital Cost: M$/yr
+   138. [Output] Cost Component: Total Levelized Annual Cost: M$/yr
+   139. [Output] Cost Component: Annual Fixed Cost: $/MWh
+   140. [Output] Cost Component: Annual Variable Cost: $/MWh
+   141. [Output] Cost Component: Total Annual O&M Cost: $/MWh
+   142. [Output] Cost Component: Annualized Capital Cost: $/MWh
+   143. [Output] Cost Component: Total Levelized Annual Cost: $/MWh
+   144. [Output] Cost Component: Annual Fixed Cost: Percent Total
+   145. [Output] Cost Component: Annual Variable Cost: Percent Total
+   146. [Output] Cost Component: Total Annual O&M Cost: Percent Total
+   147. [Output] Cost Component: Annualized Capital Cost: Percent Total
+   148. [Output] CO2 Removal (%)
+   149. [Output] Flue Gas Out (acfm)
+   150. [Output] Sorbent Makeup (lb/hr)
+   151. [Output] Water for Sorbent (tons/hr)
+   152. [Output] Sorbent Circ. (tons/hr)
+   153. [Output] CO2 Product (tons/hr)
+   154. [Output] Reclaimer Waste (lb/hr)
+   155. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Captured (lb-moles/hr)
+   156. [Output] Major Flue Gas Components: Total: Flue Gas Captured (lb-moles/hr)
+   157. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Out (lb-moles/hr)
+   158. [Output] Major Flue Gas Components: Total: Flue Gas Out (lb-moles/hr)
+   159. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Captured (tons/hr)
+   160. [Output] Major Flue Gas Components: Total: Flue Gas Captured (tons/hr)
+   161. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Out (tons/hr)
+   162. [Output] Major Flue Gas Components: Total: Flue Gas Out (tons/hr)
+   163. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Out Scrubber (lb-moles/hr)
+   164. [Output] Major Flue Gas Components: Total: Flue Gas Out Scrubber (lb-moles/hr)
+   165. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Out Scrubber (tons/hr)
+   166. [Output] Major Flue Gas Components: Total: Flue Gas Out Scrubber (tons/hr)
+   167. [Output] CO2 Capture Process Area Costs: Heat Exchangers: Capital Cost ($/kW-net)
+   168. [Output] CO2 Capture Process Area Costs: Circulation Pumps: Capital Cost ($/kW-net)
+   169. [Output] CO2 Capture Process Area Costs: Sorbent Regenerator: Capital Cost ($/kW-net)
+   170. [Output] CO2 Capture Process Area Costs: Reboiler: Capital Cost ($/kW-net)
+   171. [Output] CO2 Capture Process Area Costs: Sorbent Reclaimer: Capital Cost ($/kW-net)
+   172. [Output] CO2 Capture Process Area Costs: Sorbent Processing: Capital Cost ($/kW-net)
+   173. [Output] CO2 Capture Process Area Costs: Drying and Compression Unit: Capital Cost ($/kW-net)
+   174. [Output] CO2 Capture Process Area Costs: Process Facilities Capital: Capital Cost ($/kW-net)
+   175. [Output] CO2 Capture Plant Costs: Process Facilities Capital: Capital Cost ($/kW-net)
+   176. [Output] CO2 Capture Plant Costs: General Facilities Capital: Capital Cost ($/kW-net)
+   177. [Output] CO2 Capture Plant Costs: Engineering & Home Office Fees: Capital Cost ($/kW-net)
+   178. [Output] CO2 Capture Plant Costs: Process Contingency Cost: Capital Cost ($/kW-net)
+   179. [Output] CO2 Capture Plant Costs: Project Contingency Cost: Capital Cost ($/kW-net)
+   180. [Output] CO2 Capture Plant Costs: Interest Charges (AFUDC): Capital Cost ($/kW-net)
+   181. [Output] CO2 Capture Plant Costs: Royalty Fees: Capital Cost ($/kW-net)
+   182. [Output] CO2 Capture Plant Costs: Preproduction (Startup) Cost: Capital Cost ($/kW-net)
+   183. [Output] CO2 Capture Plant Costs: Inventory (Working) Capital: Capital Cost ($/kW-net)
+   184. [Output] CO2 Capture Plant Costs: Total Capital Requirement (TCR): Capital Cost ($/kW-net)
+   185. [Output] CO2 Capture Plant Costs: Effective TCR: Capital Cost ($/kW-net)
+   186. [Output] Variable Cost Component: Sorbent: Levelized O&M Cost ($/MWh)
+   187. [Output] Variable Cost Component: Activated Carbon: Levelized O&M Cost ($/MWh)
+   188. [Output] Variable Cost Component: Caustic (NaOH): Levelized O&M Cost ($/MWh)
+   189. [Output] Variable Cost Component: Reclaimer Waste Disposal: Levelized O&M Cost ($/MWh)
+   190. [Output] Variable Cost Component: Electricity: Levelized O&M Cost ($/MWh)
+   191. [Output] Variable Cost Component: Water: Levelized O&M Cost ($/MWh)
+   192. [Output] Variable Cost Component: CO2 Storage: Levelized O&M Cost ($/MWh)
+   193. [Output] Variable Cost Component: Total Variable Costs: Levelized O&M Cost ($/MWh)
+   194. [Output] Fixed Cost Component: Maintenance Labor: Levelized O&M Cost ($/MWh)
+   195. [Output] Fixed Cost Component: Maintenance Material: Levelized O&M Cost ($/MWh)
+   196. [Output] Fixed Cost Component: Administrative & Support Labor: Levelized O&M Cost ($/MWh)
+   197. [Output] Fixed Cost Component: Total Fixed Costs: Levelized O&M Cost ($/MWh)
+   198. [Output] Fixed Cost Component: Total O&M Costs: Levelized O&M Cost ($/MWh)
+   199. [Output] Cost Component: Annual Fixed Cost: M$/yr
+   200. [Output] Cost Component: Annual Variable Cost: M$/yr
+   201. [Output] Cost Component: Total Annual O&M Cost: M$/yr
+   202. [Output] Cost Component: Annualized Capital Cost: M$/yr
+   203. [Output] Cost Component: Total Levelized Annual Cost: M$/yr
+   204. [Output] Cost Component: Annual Fixed Cost: $/MWh
+   205. [Output] Cost Component: Annual Variable Cost: $/MWh
+   206. [Output] Cost Component: Total Annual O&M Cost: $/MWh
+   207. [Output] Cost Component: Annualized Capital Cost: $/MWh
+   208. [Output] Cost Component: Total Levelized Annual Cost: $/MWh
+   209. [Output] Cost Component: Annual Fixed Cost: CO2 Separation* ($/ton separated)
+   210. [Output] Cost Component: Annual Variable Cost: CO2 Separation* ($/ton separated)
+   211. [Output] Cost Component: Total Annual O&M Cost: CO2 Separation* ($/ton separated)
+   212. [Output] Cost Component: Annualized Capital Cost: CO2 Separation* ($/ton separated)
+   213. [Output] Cost Component: Total Levelized Annual Cost: CO2 Separation* ($/ton separated)
+   214. [Output] Cost Component: Annual Fixed Cost: Percent Total
+   215. [Output] Cost Component: Annual Variable Cost: Percent Total
+   216. [Output] Cost Component: Total Annual O&M Cost: Percent Total
+   217. [Output] Cost Component: Annualized Capital Cost: Percent Total
+   218. [Output] Important Performance and Cost Factors: Net Electrical Output (MW)
+   219. [Output] Important Performance and Cost Factors: Annual Operating Hours (hours)
+   220. [Output] Important Performance and Cost Factors: CO2 Removed (tons/hr)
+   221. [Output] Important Performance and Cost Factors: Sorbent Pump Use (MW)
+   222. [Output] Important Performance and Cost Factors: CO2 Compression Use (MW)
+   223. [Output] Important Performance and Cost Factors: Sorbent Regen. Equiv. Energy (MW)
+   224. [Output] Costs of CO2 Avoided & Captured: CO2 Emitted (lbs/kWh)
+   225. [Output] Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)
+   226. [Output] Costs of CO2 Avoided & Captured: Cost of Electricity ($/MWh)
+   227. [Output] Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)
+   228. [Output] Costs of CO2 Avoided & Captured: Added Cost of CCS ($/MWh)
+   229. [Output] Costs of CO2 Avoided & Captured: Cost of CO2 Avoided ($/ton)
+   230. [Output] Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+   231. [Output] Pressure Out (psia)
+   232. [Output] CO2 Stream In (acfm)
+   233. [Output] CO2 Stream Out (acfm)
+   234. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas In (lb-moles/hr)
+   235. [Output] Major Flue Gas Components: Total: Flue Gas In (lb-moles/hr)
+   236. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Out (lb-moles/hr)
+   237. [Output] Major Flue Gas Components: Total: Flue Gas Out (lb-moles/hr)
+   238. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas In (tons/hr)
+   239. [Output] Major Flue Gas Components: Total: Flue Gas In (tons/hr)
+   240. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Flue Gas Out (tons/hr)
+   241. [Output] Major Flue Gas Components: Total: Flue Gas Out (tons/hr)
+   242. [Output] Cost Component: Annual Fixed Cost: $/MWh
+   243. [Output] Cost Component: Total Annual O&M Cost: $/MWh
+   244. [Output] Cost Component: Annualized Capital Cost: $/MWh
+   245. [Output] Cost Component: Total Levelized Annual Cost: $/MWh
+   246. [Output] Cost Component: Annual Fixed Cost: CO2 Transported ($/ton trans.)
+   247. [Output] Cost Component: Total Annual O&M Cost: CO2 Transported ($/ton trans.)
+   248. [Output] Cost Component: Annualized Capital Cost: CO2 Transported ($/ton trans.)
+   249. [Output] Cost Component: Total Levelized Annual Cost: CO2 Transported ($/ton trans.)
+   250. [Output] CO2 Plume Size (sq mi)
+   251. [Output] Final Area for 3D Seismic (sq mi)
+   252. [Output] Final Area for 3D AOR (sq mi)
+   253. [Output] Final Length for 2D Seismic (miles)
+   254. [Output] CO2 Storage Process Area Costs: Site Characterization: Capital Cost ($/kW-net)
+   255. [Output] CO2 Storage Process Area Costs: Total Capital Requirement (TCR): Capital Cost ($/kW-net)
+   256. [Output] CO2 Storage Process Area Costs: Effective TCR: Capital Cost ($/kW-net)
+   257. [Output] Cost Component: Geophysical Survey: 3D Seismic: Levelized O&M Cost ($/MWh)
+   258. [Output] Cost Component: Trust & Oversight Funds: Levelized O&M Cost ($/MWh)
+   259. [Output] Cost Component: Miscellaneous Operations: Levelized O&M Cost ($/MWh)
+   260. [Output] Cost Component: Total Operations Cost: Levelized O&M Cost ($/MWh)
+   261. [Output] Cost Component: Geophysical Survey: 3D Seismic: Levelized O&M Cost ($/MWh)
+   262. [Output] Cost Component: Miscellaneous Site Closure Costs: Levelized O&M Cost ($/MWh)
+   263. [Output] Cost Component: Total Post-injection Cost: Levelized O&M Cost ($/MWh)
+   264. [Output] Cost Component: Annual Operation Cost: M$/yr
+   265. [Output] Cost Component: Annual Post-injection Cost: M$/yr
+   266. [Output] Cost Component: Total Annual Oper. & Post-injection Cost: M$/yr
+   267. [Output] Cost Component: Annualized Pre-injection Cost: M$/yr
+   268. [Output] Cost Component: Total Levelized Annual Cost: M$/yr
+   269. [Output] Cost Component: Annual Operation Cost: $/MWh
+   270. [Output] Cost Component: Annual Post-injection Cost: $/MWh
+   271. [Output] Cost Component: Total Annual Oper. & Post-injection Cost: $/MWh
+   272. [Output] Cost Component: Annualized Pre-injection Cost: $/MWh
+   273. [Output] Cost Component: Total Levelized Annual Cost: $/MWh
+   274. [Output] Cost Component: Annual Operation Cost: CO2 Stored ($/ton)
+   275. [Output] Cost Component: Annual Post-injection Cost: CO2 Stored ($/ton)
+   276. [Output] Cost Component: Total Annual Oper. & Post-injection Cost: CO2 Stored ($/ton)
+   277. [Output] Cost Component: Annualized Pre-injection Cost: CO2 Stored ($/ton)
+   278. [Output] Cost Component: Total Levelized Annual Cost: CO2 Stored ($/ton)
+   279. [Output] Cost Component: Annual Operation Cost: Percent Total
+   280. [Output] Cost Component: Annual Post-injection Cost: Percent Total
+   281. [Output] Cost Component: Total Annual Oper. & Post-injection Cost: Percent Total
+   282. [Output] Cost Component: Annualized Pre-injection Cost: Percent Total
+   283. [Output] Steam Cycle (tons/hr)
+   284. [Output] Cooling Water (tons/hr)
+   285. [Output] Direct Contact Coolers (tons/hr)
+   286. [Output] Capture Process (tons/hr)
+   287. [Output] CO2 Compressor (tons/hr)
+   288. [Output] Drift Loss (tons/hr)
+   289. [Output] Evaporation (tons/hr)
+   290. [Output] Makeup Water (tons/hr)
+   291. [Output] Water In (tons/hr)
+   292. [Output] Water Out (tons/hr)
+   293. [Output] Temperature Out (°F)
+   294. [Output] Basin Sludge (tons/hr)
+   295. [Output] Blowdown (tons/hr)
+   296. [Output] Wet Cooling Tower Process Area Costs: Cooling Tower Structure: Capital Cost ($/kW-net)
+   297. [Output] Wet Cooling Tower Process Area Costs: Circulation Pumps: Capital Cost ($/kW-net)
+   298. [Output] Wet Cooling Tower Process Area Costs: Auxiliary Systems: Capital Cost ($/kW-net)
+   299. [Output] Wet Cooling Tower Process Area Costs: Piping: Capital Cost ($/kW-net)
+   300. [Output] Wet Cooling Tower Process Area Costs: Makeup Water System: Capital Cost ($/kW-net)
+   301. [Output] Wet Cooling Tower Process Area Costs: Component Cooling Water System: Capital Cost ($/kW-net)
+   302. [Output] Wet Cooling Tower Process Area Costs: Foundation & Structures: Capital Cost ($/kW-net)
+   303. [Output] Wet Cooling Tower Process Area Costs: Process Facilities Capital: Capital Cost ($/kW-net)
+   304. [Output] Wet Cooling Tower Plant Costs: Process Facilities Capital: Capital Cost ($/kW-net)
+   305. [Output] Wet Cooling Tower Plant Costs: General Facilities Capital: Capital Cost ($/kW-net)
+   306. [Output] Wet Cooling Tower Plant Costs: Engineering & Home Office Fees: Capital Cost ($/kW-net)
+   307. [Output] Wet Cooling Tower Plant Costs: Project Contingency Cost: Capital Cost ($/kW-net)
+   308. [Output] Wet Cooling Tower Plant Costs: Interest Charges (AFUDC): Capital Cost ($/kW-net)
+   309. [Output] Wet Cooling Tower Plant Costs: Royalty Fees: Capital Cost ($/kW-net)
+   310. [Output] Wet Cooling Tower Plant Costs: Preproduction (Startup) Cost: Capital Cost ($/kW-net)
+   311. [Output] Wet Cooling Tower Plant Costs: Inventory (Working) Capital: Capital Cost ($/kW-net)
+   312. [Output] Wet Cooling Tower Plant Costs: Total Capital Requirement (TCR): Capital Cost ($/kW-net)
+   313. [Output] Wet Cooling Tower Plant Costs: Effective TCR: Capital Cost ($/kW-net)
+   314. [Output] Variable Cost Component: Electricity: Levelized O&M Cost ($/MWh)
+   315. [Output] Variable Cost Component: Water: Levelized O&M Cost ($/MWh)
+   316. [Output] Variable Cost Component: Total Variable Costs: Levelized O&M Cost ($/MWh)
+   317. [Output] Fixed Cost Component: Maintenance Labor: Levelized O&M Cost ($/MWh)
+   318. [Output] Fixed Cost Component: Maintenance Material: Levelized O&M Cost ($/MWh)
+   319. [Output] Fixed Cost Component: Administrative & Support Labor: Levelized O&M Cost ($/MWh)
+   320. [Output] Fixed Cost Component: Total Fixed Costs: Levelized O&M Cost ($/MWh)
+   321. [Output] Fixed Cost Component: Total O&M Costs: Levelized O&M Cost ($/MWh)
+   322. [Output] Cost Component: Annual Fixed Cost: M$/yr
+   323. [Output] Cost Component: Annual Variable Cost: M$/yr
+   324. [Output] Cost Component: Total Annual O&M Cost: M$/yr
+   325. [Output] Cost Component: Annualized Capital Cost: M$/yr
+   326. [Output] Cost Component: Total Levelized Annual Cost: M$/yr
+   327. [Output] Cost Component: Annual Fixed Cost: $/MWh
+   328. [Output] Cost Component: Annual Variable Cost: $/MWh
+   329. [Output] Cost Component: Total Annual O&M Cost: $/MWh
+   330. [Output] Cost Component: Annualized Capital Cost: $/MWh
+   331. [Output] Cost Component: Total Levelized Annual Cost: $/MWh
+   332. [Output] Cost Component: Annual Fixed Cost: Percent Total
+   333. [Output] Cost Component: Annual Variable Cost: Percent Total
+   334. [Output] Cost Component: Total Annual O&M Cost: Percent Total
+   335. [Output] Cost Component: Annualized Capital Cost: Percent Total
+   336. [Output] CO2 Out (lb/MBtu)
+   337. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Stack Out (lb-moles/hr)
+   338. [Output] Major Flue Gas Components: Total: Stack Out (lb-moles/hr)
+   339. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Total Out (lb-moles/hr)
+   340. [Output] Major Flue Gas Components: Total: Total Out (lb-moles/hr)
+   341. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Stack Out (tons/hr)
+   342. [Output] Major Flue Gas Components: Total: Stack Out (tons/hr)
+   343. [Output] Major Flue Gas Components: Carbon Dioxide (CO2): Total Out (tons/hr)
+   344. [Output] Major Flue Gas Components: Total: Total Out (tons/hr)
+   345. [Output] Process/Chemical: Fuel Extraction: Water Withdrawal (gal/MWh)
+   346. [Output] Process/Chemical: Fuel Processing: Water Withdrawal (gal/MWh)
+   347. [Output] Process/Chemical: Fuel Transport: Water Withdrawal (gal/MWh)
+   348. [Output] Process/Chemical: Total Fuel Supply: Water Withdrawal (gal/MWh)
+   349. [Output] Process/Chemical: Amine (30-wt% MEA): Water Withdrawal (gal/MWh)
+   350. [Output] Process/Chemical: Total Chemical Production: Water Withdrawal (gal/MWh)
+   351. [Output] Process/Chemical: Plant Operation: Water Withdrawal (gal/MWh)
+   352. [Output] Process/Chemical: Fuel Supply: Water Withdrawal (gal/MWh)
+   353. [Output] Process/Chemical: Chemical Production: Water Withdrawal (gal/MWh)
+   354. [Output] Process/Chemical: Total Life Cycle: Water Withdrawal (gal/MWh)
+   355. [Output] Process/Chemical: Fuel Extraction: Water Consumption (gal/MWh)
+   356. [Output] Process/Chemical: Fuel Processing: Water Consumption (gal/MWh)
+   357. [Output] Process/Chemical: Fuel Transport: Water Consumption (gal/MWh)
+   358. [Output] Process/Chemical: Total Fuel Supply: Water Consumption (gal/MWh)
+   359. [Output] Process/Chemical: Amine (30-wt% MEA): Water Consumption (gal/MWh)
+   360. [Output] Process/Chemical: Total Chemical Production: Water Consumption (gal/MWh)
+   361. [Output] Process/Chemical: Plant Operation: Water Consumption (gal/MWh)
+   362. [Output] Process/Chemical: Fuel Supply: Water Consumption (gal/MWh)
+   363. [Output] Process/Chemical: Chemical Production: Water Consumption (gal/MWh)
+   364. [Output] Process/Chemical: Total Life Cycle: Water Consumption (gal/MWh)
+
+Select (e.g. Inputs: 1,2,3; Outputs: 36,40): Inputs: 3,2,12,18,13; Outputs: 153,218,220,229,224,225,226,227,228,230,21
+Output CSV filename (.csv added if you omit it; default iecm_dataset.csv): NGCC_Dataset
+
+Saved 200 rows x 16 columns to NGCC_Dataset.csv
+
+Paste into your ML script:
+input_cols  = ['Natural Gas Cost ($/mscf)', 'Capacity Factor (%)', 'Absorber CO2 Removal Efficiency (%)', 'Cooling Water Temperature Drop (°F)', 'Amine Scrubber Power Requirement (% MWg)']
+output_cols = ['CO2 Product (tons/hr)', 'Important Performance and Cost Factors: Net Electrical Output (MW)', 'Important Performance and Cost Factors: CO2 Removed (tons/hr)', 'Costs of CO2 Avoided & Captured: Cost of CO2 Avoided ($/ton)', 'Costs of CO2 Avoided & Captured: CO2 Emitted (lbs/kWh)', 'Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)', 'Costs of CO2 Avoided & Captured: Cost of Electricity ($/MWh)', 'Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)', 'Costs of CO2 Avoided & Captured: Added Cost of CCS ($/MWh)', 'Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)', 'Water Consumption Factor (gal/MWh)']
+jessesarpong-mensah@MacBookAir ~ % 
