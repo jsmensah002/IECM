@@ -90,14 +90,3 @@ Units cancellations for the Cost of CO2 Captured ($/ton) below:
     'lb CO2' cancels out, leaving the final unit:
     $/ton CO2
 
-## Water Consumption (tons/hr)
-
-IECM does not report a single whole-plant water consumption figure on a basis consistent across the four plants, so it is built from the cooling tower's two consumptive streams. For a wet cooling tower, the water actually lost (not returned to the source) is evaporation plus drift:
-
-    Water Consumption (tons/hr) =
-        Evaporation (tons/hr)
-        + Drift Loss (tons/hr)
-
-Blowdown is excluded because it is discharged back to the source, so it is withdrawn but not consumed. Makeup water (evaporation + drift + blowdown) would measure withdrawal rather than consumption.
-
-For the power plants (PC, IGCC and NGCC), rows where IECM returns zero evaporation are dropped before modeling. At high wet-bulb temperature the wet cooling tower design becomes infeasible, because the wet-bulb approaches the fixed cooling water inlet temperature, and IECM zeros the water balance even though the plant still produces output. Those zeros are an infeasible-design artifact, not real zero-consumption points. The hydrogen dataset contains no such rows.
