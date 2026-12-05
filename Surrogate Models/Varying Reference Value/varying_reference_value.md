@@ -49,7 +49,7 @@ Several inputs move the capture plant's COE, but `ref_coe` stays a single fixed 
 
 After running the capture-configured plant, run the same plant with capture off and read its no-capture COE as `Technology: Total: Revenue Required ($/MWh)`. Fit that no-capture COE against the inputs, then recompute the cost per row.
 
-The inputs to fit on are not fixed — they are **whatever that no-capture run actually varied**. Only varied inputs leave a shape in the data; a held-fixed input adds nothing. So the input set is per plant: a run that varied only fuel is fit on fuel alone; a run that also varied gross output or capacity factor needs those too. Rather than guess each input's transform by eye, let a search pick them (next section), then apply the chosen `feats` row by row:
+The inputs to fit on are not fixed, they are **whatever that no-capture run actually varied**. Only varied inputs leave a shape in the data; a held-fixed input adds nothing. So the input set is per plant: a run that varied only fuel is fit on fuel alone; a run that also varied gross output or capacity factor needs those too. Rather than guess each input's transform by eye, let a search pick them (next section), then apply the chosen `feats` row by row:
 
     import pandas as pd
     import numpy as np
@@ -121,7 +121,7 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
     for n, c in zip(combo, inputs):
         print(f"   {c}  ->  {n}")
 
-**Step 2 — decide inclusion by cross-validation.** Training R-squared never falls when a feature is added, so a higher combined R-squared is not evidence the feature belongs — it is arithmetic. The real test is whether an input improves the fit on rows it did not see. Compare 5-fold cross-validated R-squared with and without each input:
+**Step 2 — decide inclusion by cross-validation.** Training R-squared never falls when a feature is added, so a higher combined R-squared is not evidence the feature belongs, it is arithmetic. The real test is whether an input improves the fit on rows it did not see. Compare 5-fold cross-validated R-squared with and without each input:
 
     cols = [apply_tf(n, c) for n, c in zip(combo, inputs)]
     full_cv = cross_val_score(LinearRegression(), np.column_stack(cols), y, cv=5, scoring="r2").mean()
@@ -131,9 +131,9 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
         cv = cross_val_score(LinearRegression(), X, y, cv=5, scoring="r2").mean()
         print(f"   without {c:45s}: CV R2 {cv:.5f}  (change = {full_cv - cv:+.5f})")
 
-**The rule:** keep an input if removing it lowers the cross-validated R-squared (it carries real out-of-sample signal); drop it if the CV R-squared is unchanged or rises (its training-R-squared gain was in-sample inflation only). Do not use an absolute training-R-squared cutoff: when the fit is already near 1.0 there is very little variance left, so even a genuinely useful input shows only a tiny absolute gain — the cutoff would wrongly reject it. Read the reduction in unexplained variance (1 − R-squared), or just the CV change.
+**The rule:** keep an input if removing it lowers the cross-validated R-squared (it carries real out-of-sample signal); drop it if the CV R-squared is unchanged or rises (its training-R-squared gain was in-sample inflation only). Do not use an absolute training-R-squared cutoff: when the fit is already near 1.0 there is very little variance left, so even a genuinely useful input shows only a tiny absolute gain, the cutoff would wrongly reject it. Read the reduction in unexplained variance (1 − R-squared), or just the CV change.
 
-Fuel always carries the fit (removing it collapses R-squared by ~0.9). The secondary inputs are plant-dependent, and this is exactly where cross-validation matters: an input whose removal costs ~0.001 of training R-squared can be real signal on one plant (CV improves, unexplained variance falls sharply) and pure in-sample inflation on another (CV flat). The CV check — not a fixed input list or an absolute threshold — makes the call, and makes it defensible: the model that generalizes best is the one kept, regardless of which has the highest in-sample R-squared.
+Fuel always carries the fit (removing it collapses R-squared by ~0.9). The secondary inputs are plant-dependent, and this is exactly where cross-validation matters: an input whose removal costs ~0.001 of training R-squared can be real signal on one plant (CV improves, unexplained variance falls sharply) and pure in-sample inflation on another (CV flat). The CV check, not a fixed input list or an absolute threshold — makes the call, and makes it defensible: the model that generalizes best is the one kept, regardless of which has the highest in-sample R-squared.
 
 ## Verification
 
@@ -185,7 +185,9 @@ Read per plant:
 
 - **NGCC: a clear win on both model types.** R-squared barely moves (smooth 0.9998 to 0.9985; tree 0.9841 to 0.9435), but MAPE collapses from garbage to a few percent. The reason for the large MAPE for the fixed-reference is because the cost crosses zero (the 88 negatives): dividing the error by a near-zero true value sends MAPE to tens of percent for the smooth model (47.8%) and over a thousand for the tree model (1352%, and up to 2943% for Random Forest). Once the cost is all-positive, MAPE drops significantly (47.8% to 0.48% smooth, 1352% to 2.86% tree).
 - **IGCC: neutral, both model types excellent.** R-squared holds (smooth 0.9995 to 0.9987; tree 0.9703 to 0.9724) and MAPE stays low throughout. There were no negatives to fix.
-- **PC: the one plant where the varying reference costs accuracy, on both model types.** R-squared drops hard (smooth 0.98 to 0.66; tree 0.97 to 0.55) and MAPE worsens (smooth 6.7% to 23%; tree 8.7% to 28%). PC is the only plant whose no-capture run varied gross electrical output. NGCC and IGCC did not vary gross, so their varying targets stay smooth and learnable. For a fully fair comparison, gross electrical output should have been treated the same way across all three plants, so that the varying-reference targets differ only because of the plants, not because of which inputs were sampled. Aligning the input sets in a future run would remove this confound.
+- **PC: the one plant where the varying reference costs accuracy, on both model types.** R-squared drops hard (smooth 0.98 to 0.66; tree 0.97 to 0.55) and MAPE worsens (smooth 6.7% to 23%; tree 8.7% to 28%). PC is the only plant whose no-capture run varied gross electrical output. NGCC and IGCC did not vary gross, so their varying targets stay smooth and learnable. For a fully fair comparison, gross electrical output should have been treated the same way across all three plants, so that the varying-reference targets differ only because of the plants, not because of which inputs were sampled.
+
+Aligning the input sets in a future run would remove this confound. A fairer comparison would fix the same inputs across plants: the three power plants (PC, NGCC, IGCC) share six available parameters: fuel cost, capacity factor, removal efficiency, cooling water, capture power, and gross electrical output, of which hydrogen can match three (fuel cost, capacity factor, removal efficiency), so sampling that common six for the power plants and that common three for hydrogen would make the comparison fair.
 
 ### 3. What drives the cost (SHAP)
 
