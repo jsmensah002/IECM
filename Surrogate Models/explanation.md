@@ -9,7 +9,7 @@ If a target is built from its inputs using only +, −, *, and whole-number powe
 
 ## Insights from surrogate models
 
-**Capture is efficiency-driven across all plants.** In PC, IGCC, NGCC and Hydrogen, `CO2 captured` is controlled almost entirely (~100% of model reliance) by `CO2 removal efficiency`. This is a change from the earlier design: PC previously varied its `gross electrical output` as a sampled input, which masked the efficiency effect. With all plants now sampled on the same inputs (`gross electrical output` is IECM-calculated, not an input), PC behaves like the rest — it is no longer the exception.
+**Capture is efficiency-driven across all plants.** In PC, IGCC, NGCC and Hydrogen, `CO2 captured` is controlled almost entirely (~100% of model reliance) by `CO2 removal efficiency`.
 
 **Capture power trades off against output.** The capture unit's parasitic `power requirement` is the dominant driver of `net electrical output` in PC, NGCC and IGCC (≈80–100% of reliance), and that power rises with `CO2 removal efficiency` — so capturing more CO2 costs net power across all three capture plants. Hydrogen is the exception: its "output" is `annual H2 production`, driven almost entirely by `capacity factor` (operating hours), not by capture.
 
