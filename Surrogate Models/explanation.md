@@ -1,10 +1,10 @@
 ## Brief explanation
 
-For each output (target), two surrogates are trained: a tree-based model read with SHAP to explain what drives it, and a smooth linear or polynomial model to embed in the Pyomo optimizer — so every plant becomes fast equations a cluster optimizer can query instead of rerunning IECM.
+For each output (target), two surrogates are trained: a tree-based model read with SHAP to explain what drives it, and a smooth linear or polynomial model to embed in the Pyomo optimizer, so every plant becomes fast equations a cluster optimizer can query instead of rerunning IECM.
 
 All four plants are sampled on the **same inputs** for a fair comparison: fuel cost, `capacity factor`, `CO2 removal efficiency`, `cooling-water temperature change`, and the capture unit's `power requirement` (hydrogen exposes only the first three). `gross electrical output` is an IECM-calculated result, not a sampled input.
 
-Water consumption is the exception to the clean fits above. It is not a smooth function of the inputs — it is a **threshold (cliff)**: on PC and NGCC it stays roughly flat until the `cooling-water temperature change` crosses ~38 °F, then collapses. A global polynomial cannot follow a step, so the smooth surrogate uses a logistic form while a tree model carries the accurate fit. **IGCC is excluded from the water target entirely** — IECM does not output a consumptive-water total for the IGCC (gasification) configuration (the field PC reports natively, and NGCC gives as a `gal/MWh` factor, does not exist for IGCC), so it could not be validated and was dropped.
+Water consumption is the exception to the clean fits above. It is not a smooth function of the inputs, it is a **threshold (cliff)**: on PC and NGCC it stays roughly flat until the `cooling-water temperature change` crosses ~38 °F, then collapses. A global polynomial cannot follow a step, so the smooth surrogate uses a logistic form while a tree model carries the accurate fit. **IGCC is excluded from the water target entirely** — IECM does not output a consumptive-water total for the IGCC (gasification) configuration (the field PC reports natively, and NGCC gives as a `gal/MWh` factor, does not exist for IGCC), so it could not be validated and was dropped.
 
 Why Polynomial hits `R2 = 1` on some targets:
 If a target is built from its inputs using only +, −, *, and whole-number powers, a polynomial can match it exactly making `R2 = 1.0`. It fails only when the real relationship needs division, logs, roots, or exponents of those inputs.
