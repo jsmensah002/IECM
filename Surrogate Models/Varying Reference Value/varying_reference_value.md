@@ -144,3 +144,56 @@ Put the input values from a row into IECM's no-capture plant and check the fitte
 The 14.0-beta hydrogen plant cannot run without capture (Absorber CO2 Removal Efficiency has a minimum of 90 percent and cannot be taken to 0), so no no-capture reference can be built and hydrogen keeps the fixed NETL baseline.
 
 Because the hydrogen plant cannot run without capture but the power plants can, all plants' datasets keep IECM's native frozen column for consistency.
+
+## Results: varying reference vs fixed reference
+
+Three power plants were rebuilt with a per-row varying reference (NGCC, PC, IGCC); hydrogen keeps the fixed NETL baseline. For each, Target 3 (Cost of CO2 Captured) was trained twice on the same 200-row dataset. Once on IECM's native fixed-reference cost, once on the varying-reference cost, and SHAP was run on both. 
+
+### 1. Negatives
+
+Only NGCC produced negative costs under the fixed reference:
+
+| Plant | Native (fixed) range, dollar/ton | Native negatives | Varying range, dollar/ton | Varying negatives |
+|  ---- |     ------------------------     |     ----------   |    ----------------       |      ---------    |
+|  NGCC |           -127 to 146            |      88 / 200    |        49 to 118          |      0 / 200      |
+|  PC   |            15 to 646             |      0 / 200     |        25 to 455          |      0 / 200      |
+|  IGCC |            29 to 67              |      0 / 200     |        34 to 53           |      0 / 200      |
+
+NGCC's gas price swings wide enough that on cheap-gas rows the capture `Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)` falls below the fixed `ref_coe = 90.82`, turning the cost negative — 88 of 200 rows. PC and IGCC never go negative under the fixed reference. The varying reference removes NGCC's negatives entirely; all three plants are strictly positive.
+
+### 2. Surrogate accuracy
+
+Grouping the six models into **smooth** (Linear, SVR, Polynomial) and **tree** (Random Forest, XGBoost, Gradient Boost), and taking the best of each:
+
+**Best smooth model — Polynomial (every plant):**
+
+| Plant | Fixed Test R2 | Varying Test R2 | Fixed MAPE | Varying MAPE |
+|---|---|---|---|---|
+| NGCC | 0.9998 | 0.9985 | 47.8% | 0.48% |
+| PC   | 0.9805 | 0.6613 | 6.66% | 23.43% |
+| IGCC | 0.9995 | 0.9987 | 0.31% | 0.29% |
+
+**Best tree model (Gradient Boost for NGCC and IGCC, XGBoost for PC):**
+
+| Plant | Model | Fixed Test R2 | Varying Test R2 | Fixed MAPE | Varying MAPE |
+|---|---|---|---|---|---|
+| NGCC | Gradient Boost | 0.9841 | 0.9435 | 1352% | 2.86% |
+| PC   | XGBoost        | 0.9687 | 0.5479 | 8.69% | 27.83% |
+| IGCC | Gradient Boost | 0.9703 | 0.9724 | 2.59% | 1.30% |
+
+Read per plant:
+
+- **NGCC: a clear win on both model types.** R-squared barely moves (smooth 0.9998 to 0.9985; tree 0.9841 to 0.9435), but MAPE collapses from garbage to a few percent. The reason for the large MAPE for the fixed-reference is because the cost crosses zero (the 88 negatives): dividing the error by a near-zero true value sends MAPE to tens of percent for the smooth model (47.8%) and over a thousand for the tree model (1352%, and up to 2943% for Random Forest). Once the cost is all-positive, MAPE drops significantly (47.8% to 0.48% smooth, 1352% to 2.86% tree).
+- **IGCC: neutral, both model types excellent.** R-squared holds (smooth 0.9995 to 0.9987; tree 0.9703 to 0.9724) and MAPE stays low throughout. There were no negatives to fix.
+- **PC: the one plant where the varying reference costs accuracy, on both model types.** R-squared drops hard (smooth 0.98 to 0.66; tree 0.97 to 0.55) and MAPE worsens (smooth 6.7% to 23%; tree 8.7% to 28%). PC is the only plant whose no-capture run varied gross electrical output. NGCC and IGCC did not vary gross, so their varying targets stay smooth and learnable. For a fully fair comparison, gross electrical output should have been treated the same way across all three plants, so that the varying-reference targets differ only because of the plants, not because of which inputs were sampled. Aligning the input sets in a future run would remove this confound.
+
+### 3. What drives the cost (SHAP)
+
+The varying reference also changes what the cost is "about".
+
+- **Fixed reference:** fuel dominates every plant: gas for NGCC, coal for IGCC, fuel for PC.
+- **Varying reference:** the fuel driver recedes and the capture-specific drivers rise : `CO2 Removal Efficiency (%)` and `Power Requirement (% MWg)` (the Selexol / amine capture power).
+
+For NGCC, gas stays the top driver but its dominance collapses. Its mean absolute SHAP drops about 8x and removal efficiency climbs to second. For IGCC the flip is complete: coal falls from first (mean absolute SHAP about 5.3) to third (about 0.6), and `CO2 Removal Efficiency (%)` (first) and `Power Requirement (% MWg)` (second) take over. The difference is how much each reference subtracts: IGCC's reference nets out three inputs (coal + ambient + cooling water), stripping almost all of the non-capture COE and leaving the capture block as the main signal, while NGCC's reference subtracts only gas's share, so gas stays on top.
+
+The fixed-reference cost reads as a fuel story while the varying-reference cost reads as a capture story.
