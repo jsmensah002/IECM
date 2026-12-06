@@ -177,7 +177,7 @@ Grouping the six models into **smooth** (Linear, SVR, Polynomial) and **tree** (
 | PC   | 0.9452 | 0.9435 | 5.32% | 3.28% |
 | IGCC | 0.9716 | 0.9791 | 8.63% | 2.42% |
 
-NGCC's 64.23% MAPE for the best tree model is because the cost crosses zero on 67 rows. Dividing error by near-zero true values causes that. Once the varying reference makes the cost strictly positive, MAPE drops to single digits everywhere.
+NGCC's Fixed 64.23% MAPE for the best tree model is because the cost crosses zero on 67 rows. Dividing error by near-zero true values causes that. Once the varying reference makes the cost strictly positive, MAPE drops to single digits everywhere.
 
 ### 3. What drives the cost (SHAP)
 
