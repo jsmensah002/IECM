@@ -133,8 +133,6 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
 
 **The rule:** keep an input if removing it lowers the cross-validated R-squared (it carries real out-of-sample signal); drop it if the CV R-squared is unchanged or rises (its training-R-squared gain was in-sample inflation only). Do not use an absolute training-R-squared cutoff: when the fit is already near 1.0 there is very little variance left, so even a genuinely useful input shows only a tiny absolute gain, and the cutoff would wrongly reject it. Read the reduction in unexplained variance (1 − R-squared), or just the CV change.
 
-Fuel always carries the fit (removing it collapses R-squared by ~0.9). The secondary inputs are plant-dependent, and this is exactly where cross-validation matters: an input whose removal costs ~0.001 of training R-squared can be real signal on one plant (CV improves, unexplained variance falls sharply) and pure in-sample inflation on another (CV flat). The CV check, not a fixed input list or an absolute threshold, makes the call, and makes it defensible: the model that generalizes best is the one kept, regardless of which has the highest in-sample R-squared.
-
 ## Verification
 
 Put the input values from a row into IECM's no-capture plant and check the fitted `Varying_Ref_COE $/MWh` against IECM's `Technology: Total: Revenue Required ($/MWh)` for the same inputs. They should match to within a small tolerance.
