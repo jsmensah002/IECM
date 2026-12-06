@@ -141,7 +141,7 @@ Put the input values from a row into IECM's no-capture plant and check the fitte
 
 The 14.0-beta hydrogen plant cannot run without capture (Absorber CO2 Removal Efficiency has a minimum of 90 percent and cannot be taken to 0), so no no-capture reference can be built and hydrogen keeps the fixed NETL baseline. Because the hydrogen plant cannot run without capture but the power plants can, all plants' datasets also keep IECM's native frozen column for consistency.
 
-The three power plants (PC, NGCC, IGCC) have now been re-run on a **common input set** — fuel cost, capacity factor, removal efficiency, cooling-water temperature drop, and capture power — so the varying-reference comparison below is no longer confounded by which inputs each plant sampled (the earlier runs varied gross electrical output on PC only). Hydrogen matches the three inputs it shares (fuel cost, capacity factor, removal efficiency).
+The three power plants (PC, NGCC, IGCC) have now been re-run on a **common input set** — fuel cost, capacity factor, removal efficiency, cooling-water temperature drop, and capture power, so the varying-reference comparison below is no longer confounded by which inputs each plant sampled (the earlier runs varied gross electrical output on PC only). Hydrogen matches the three inputs it shares (fuel cost, capacity factor, removal efficiency).
 
 ## Results: varying reference vs fixed reference
 
@@ -186,3 +186,5 @@ The varying reference also changes what the cost is "about". Measured as each in
 | PC   | capacity factor > capture power > removal > fuel | capture power  > capacity factor > removal eff |
 | NGCC | fuel/gas > capture power > capacity | capture power > fuel/gas > removal eff > capacity |
 | IGCC | capacity factor > fuel/coal > capture power | capture power > capacity factor > removal eff |
+
+Varying the `ref_coe` the question: "What is the cost of capture versus the same plant, without capture, under the same operating conditions.
