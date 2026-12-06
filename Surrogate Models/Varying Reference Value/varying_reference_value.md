@@ -161,7 +161,7 @@ The three power plants were rebuilt with a per-row varying reference on the comm
 
 Grouping the six models into **smooth** (Linear, SVR, Polynomial) and **tree** (Random Forest, XGBoost, Gradient Boost), best of each:
 
-**Best smooth model - (Polynomial):**
+**Best smooth model (Polynomial):**
 
 | Plant | Fixed Test R2 | Varying Test R2 | Fixed MAPE | Varying MAPE |
 |---|---|---|---|---|
