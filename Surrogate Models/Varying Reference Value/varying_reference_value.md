@@ -157,9 +157,11 @@ The three power plants were rebuilt with a per-row varying reference on the comm
 |  PC   |        15 to 113        |     0 / 200     |        40 to 97           |      0 / 200      |
 |  IGCC |        -3 to 94         |     1 / 200     |        22 to 65           |      0 / 200      |
 
-NGCC's gas price swings wide enough that on cheap-gas rows the capture COE falls below the fixed reference, turning the cost negative on 67 of 200 rows. IGCC crosses zero on a single marginal row; PC never does. The varying reference removes every negative. All three plants are strictly positive.
+### 2. Surrogate accuracy
 
-### 2. Surrogate accuracy (best smooth model: Polynomial)
+Grouping the six models into **smooth** (Linear, SVR, Polynomial) and **tree** (Random Forest, XGBoost, Gradient Boost), best of each:
+
+**Best smooth model - (Polynomial):**
 
 | Plant | Fixed Test R2 | Varying Test R2 | Fixed MAPE | Varying MAPE |
 |---|---|---|---|---|
@@ -167,7 +169,15 @@ NGCC's gas price swings wide enough that on cheap-gas rows the capture COE falls
 | PC   | 0.9981 | 0.9952 | 1.00% | 1.04% |
 | IGCC | 0.9994 | 0.9989 | 1.15% | 0.50% |
 
-On the common input set the Polynomial fits both references well on every plant, and critically **PC is no longer the broken case**, its varying-reference fit holds (R-squared 0.995, MAPE 1.0%), where the earlier gross-output-confounded run collapsed to R-squared 0.66. The varying reference tightens MAPE on NGCC and IGCC and leaves PC essentially unchanged. (For NGCC, MAPE on the fixed reference is still unstable because the cost crosses zero on 67 rows — dividing error by near-zero true values is unreliable — so the negatives themselves, not the MAPE figure, are the real fixed-reference problem there.) Trees (Random Forest, XGBoost, Gradient Boost) remain the accurate-but-non-algebraic alternative; Polynomial is used for the Pyomo-embeddable equation.
+**Best tree model (Gradient Boost / XGBoost):**
+
+| Plant | Fixed Test R2 | Varying Test R2 | Fixed MAPE | Varying MAPE |
+|---|---|---|---|---|
+| NGCC | 0.9690 | 0.9377 | 64.23% | 4.97% |
+| PC   | 0.9452 | 0.9435 | 5.32% | 3.28% |
+| IGCC | 0.9716 | 0.9791 | 8.63% | 2.42% |
+
+NGCC's 64.23% MAPE for the best tree model is because the cost crosses zero on 67 rows. Dividing error by near-zero true values causes that. Once the varying reference makes the cost strictly positive, MAPE drops to single digits everywhere.
 
 ### 3. What drives the cost (SHAP)
 
@@ -175,10 +185,6 @@ The varying reference also changes what the cost is "about". Measured as each in
 
 | Plant | Fixed reference | Varying reference |
 |---|---|---|
-| PC   | capacity factor 61% > capture power 19% > removal 10% > fuel 9% | **capture power 50% > capacity factor 32% > removal eff 16%** |
-| NGCC | fuel/gas 81% > capture power 11% > capacity 5% | **capture power 48% > fuel/gas 29% > removal eff 14% > capacity 8%** |
-| IGCC | capacity factor 73% > fuel/coal 12% > capture power 10% | **capture power 58% > capacity factor 28% > removal eff 13%** |
-
-Under the fixed reference the cost reads as a plant-economics story: fuel for the gas plant, capacity factor for PC and IGCC. The varying reference subtracts a per-row baseline that tracks those same economic inputs, so they cancel out and the **capture-specific drivers surface: capture power (the Selexol / amine parasitic load) becomes the top driver on all three plants (~48-58%), with removal efficiency consistently the secondary lever (~13-16%)**. Fuel drops out entirely on PC and IGCC and recedes to second on NGCC — gas price is such a large share of both the capture plant and its reference that the subtraction only partly cancels it.
-
-The fixed-reference cost reads as a fuel-or-capacity story; the varying-reference cost reads as a capture story — the levers that belong to *capturing* CO2 rather than *running* the plant.
+| PC   | capacity factor > capture power > removal > fuel | capture power  > capacity factor > removal eff |
+| NGCC | fuel/gas > capture power > capacity | capture power > fuel/gas > removal eff > capacity |
+| IGCC | capacity factor > fuel/coal > capture power | capture power > capacity factor > removal eff |
