@@ -147,7 +147,7 @@ The three power plants (PC, NGCC, IGCC) have now been re-run on a **common input
 
 ## Results: varying reference vs fixed reference
 
-The three power plants were rebuilt with a per-row varying reference on the common input set; hydrogen keeps the fixed NETL baseline. For each, Target 3 (Cost of CO2 Captured) was trained twice on the same 200-row dataset, once on IECM's native fixed-reference cost, once on the varying-reference cost — and SHAP was run on both.
+The three power plants were rebuilt with a per-row varying reference on the common input set; hydrogen keeps the fixed NETL baseline. For each, Target 3 (Cost of CO2 Captured) was trained twice on the same 200-row dataset, once on IECM's native fixed-reference cost, and once on the varying-reference cost. SHAP was run on both.
 
 ### 1. Negatives
 
