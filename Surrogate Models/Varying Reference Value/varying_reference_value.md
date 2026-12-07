@@ -115,7 +115,7 @@ What carries the fit is plant-dependent. For the gas plant (NGCC) fuel carries i
 
 ### Applying the chosen reference
 
-The search selects the same transforms on every power plant: fuel linear, capacity factor as `1/s`, cooling-water temperature drop as `log`, with combined-fit R-squared of 0.9996 to 0.9999. Apply those winning pairs row by row to build the varying reference, then recompute the cost:
+From the PC run for example, the search selected fuel as `s`, capacity factor as `1/s`, cooling-water temperature drop as `log`, with combined-fit R-squared of 0.99956. Apply those winning pairs row by row to build the varying reference, then recompute the cost:
 
     from sklearn.linear_model import LinearRegression
 
