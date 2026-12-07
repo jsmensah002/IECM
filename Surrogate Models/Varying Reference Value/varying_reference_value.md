@@ -49,35 +49,9 @@ IECM does let you put uncertainty on the reference-plant Cost of Electricity. Th
 
 ## The fix: a reference that varies per row
 
-After running the capture-configured plant, run the same plant with capture off and read its no-capture COE as `Technology: Total: Revenue Required ($/MWh)`. Fit that no-capture COE against the inputs, then recompute the cost per row.
+After running the capture-configured plant, run the same plant with capture off and read its no-capture COE as `Technology: Total: Revenue Required ($/MWh)`. Fit that no-capture COE against the inputs the no-capture run varied, then recompute the cost per row so the reference moves with the shared inputs.
 
-The inputs to fit on are whatever the no-capture run actually varied: only varied inputs leave a shape in the data, and a held-fixed input adds nothing. With the plants now sampled on a common input set (see Results), the no-capture runs for all three power plants vary the same three inputs: fuel cost, capacity factor, and cooling-water temperature drop (removal efficiency and scrubber power exist only with capture). The transform search below picks the same winning transforms on every plant, fuel linear, capacity factor as `1/s`, cooling-water temperature drop as `log`, giving combined-fit R-squared of 0.9996 to 0.9999:
-
-    import pandas as pd
-    import numpy as np
-    from sklearn.linear_model import LinearRegression
-
-    ref_df = pd.read_csv("no_capture.csv")   # the NO-CAPTURE export (inputs varied)
-
-    feats = [
-        ("<fuel column>",                       lambda s: s),      # linear
-        ("Capacity Factor (%)",                 lambda s: 1/s),    # economies of scale
-        ("Cooling Water Temperature Drop (°F)", lambda s: np.log(s)),
-    ]
-
-    X   = np.column_stack([f(ref_df[c]) for c, f in feats])
-    fit = LinearRegression().fit(X, ref_df["Technology: Total: Revenue Required ($/MWh)"])
-    print("combined-fit R2:", fit.score(X, ref_df["Technology: Total: Revenue Required ($/MWh)"]))
-
-    # varying reference, row by row (same features + transforms as the fit)
-    df["Varying_Ref_COE $/MWh"] = fit.intercept_ + sum(
-        coef * f(df[c]) for coef, (c, f) in zip(fit.coef_, feats))
-
-    coe_ex = df["Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)"]
-    capt   = df["Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)"]
-    df["Cost of CO2 Captured, varying ref ($/ton)"] = ((coe_ex - df["Varying_Ref_COE $/MWh"]) / capt) * 2
-
-Per plant, swap the fuel column: PC and IGCC use `Total Delivered Cost (as-fired) ($/ton)`, NGCC uses `Natural Gas Cost ($/mscf)`.
+The inputs to fit on are whatever the no-capture run actually varied: only varied inputs leave a shape in the data, and a held-fixed input adds nothing. With the plants now sampled on a common input set (see Results), the no-capture runs for all three power plants vary the same three inputs: fuel cost, capacity factor, and cooling-water temperature drop (removal efficiency and scrubber power exist only with capture). Rather than guess each input's transform by eye, a search picks the inputs and transforms first, and the chosen pairs are then applied row by row.
 
 ### Selecting inputs and transforms automatically
 
@@ -89,6 +63,8 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
     from itertools import product
     from sklearn.linear_model import LinearRegression
     from sklearn.model_selection import cross_val_score
+
+    ref_df = pd.read_csv("no_capture.csv")   # the NO-CAPTURE export (inputs varied)
 
     transforms = {
         "s":   lambda s: s,          # linear
@@ -136,6 +112,32 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
 **The rule:** keep an input if removing it lowers the cross-validated R-squared (it carries real out-of-sample signal); drop it if the CV R-squared is unchanged or rises (its training-R-squared gain was in-sample inflation only). Do not use an absolute training-R-squared cutoff: when the fit is already near 1.0 there is very little variance left, so even a genuinely useful input shows only a tiny absolute gain, and the cutoff would wrongly reject it. Read the reduction in unexplained variance (1 - R-squared), or just the CV change.
 
 What carries the fit is plant-dependent. For the gas plant (NGCC) fuel carries it: natural gas price alone explains R-squared about 0.98 of the no-capture COE, and removing it collapses the fit. For the coal plants (PC, IGCC) capacity factor carries it instead (single-input R-squared about 0.78 to 0.85): coal is cheap, so fuel is a small share of COE, and utilization, which is fixed cost spread over output and hence the `1/s` transform, dominates. Cooling-water temperature drop is negligible everywhere (R-squared about 0.00 to 0.03). This split is exactly where cross-validation matters, and it also explains the negatives: NGCC's fuel-driven COE swings wide enough to cross the fixed reference, while the capacity-driven coal plants barely do.
+
+### Applying the chosen reference
+
+The search selects the same transforms on every power plant: fuel linear, capacity factor as `1/s`, cooling-water temperature drop as `log`, with combined-fit R-squared of 0.9996 to 0.9999. Apply those winning pairs row by row to build the varying reference, then recompute the cost:
+
+    from sklearn.linear_model import LinearRegression
+
+    # feats = the winning (column, transform) pairs from the search above
+    feats = [
+        ("<fuel column>",                       lambda s: s),      # linear
+        ("Capacity Factor (%)",                 lambda s: 1/s),    # economies of scale
+        ("Cooling Water Temperature Drop (°F)", lambda s: np.log(s)),
+    ]
+
+    X   = np.column_stack([f(ref_df[c]) for c, f in feats])
+    fit = LinearRegression().fit(X, ref_df["Technology: Total: Revenue Required ($/MWh)"])
+
+    # varying reference, row by row (same features + transforms as the fit)
+    df["Varying_Ref_COE $/MWh"] = fit.intercept_ + sum(
+        coef * f(df[c]) for coef, (c, f) in zip(fit.coef_, feats))
+
+    coe_ex = df["Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)"]
+    capt   = df["Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)"]
+    df["Cost of CO2 Captured, varying ref ($/ton)"] = ((coe_ex - df["Varying_Ref_COE $/MWh"]) / capt) * 2
+
+Per plant, swap the fuel column: PC and IGCC use `Total Delivered Cost (as-fired) ($/ton)`, NGCC uses `Natural Gas Cost ($/mscf)`.
 
 ## Verification
 
