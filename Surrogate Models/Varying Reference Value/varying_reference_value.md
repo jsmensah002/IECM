@@ -67,9 +67,9 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
     ref_df = pd.read_csv("no_capture.csv")   # the NO-CAPTURE export (inputs varied)
 
     transforms = {
-        "s":   lambda s: s,          # linear
-        "1/s": lambda s: 1.0 / s,    # economies of scale; capacity factor as 1/(s/100)
-        "log": lambda s: np.log(s),  # compounding rise
+        "s":   lambda s: s,          
+        "1/s": lambda s: 1.0 / s,    
+        "log": lambda s: np.log(s), 
     }
 
     inputs = [        # every input the no-capture run varied
