@@ -43,13 +43,17 @@ Hydrogen: 0.6505 dollar/lb H2 from NETL, since no no-capture run is possible in 
 
 Several inputs move the capture plant's COE, but `ref_coe` stays a single fixed value. Some of those inputs are shared with a no-capture plant (fuel, cooling water); the rest are capture-only (removal efficiency, scrubber power). The capture-only ones belong only to the capture plant, so they correctly stay in the number. The trouble is the shared inputs: a real no-capture plant also costs more or less with fuel, so `ref_coe` should rise and fall with fuel too, but a fixed `ref_coe` can't.
 
-How badly this bites depends on how fuel-driven each plant's COE is. SHAP on the fixed-reference cost shows **NGCC is strongly fuel-driven** (natural gas ~81% of the signal): its COE swings wide with gas price, so on cheap-gas rows the capture COE falls below the fixed `ref_coe` and the cost of capture turns negative. **PC and IGCC are capacity-factor-driven** (fuel is a minor lever, ~9% and ~12%), so their COE barely moves with fuel and they almost never cross below the fixed reference. Allowing `ref_coe` to vary per row (next section) removes the negatives where they occur.
+How badly this bites depends on how fuel-driven each plant's COE is. SHAP on the fixed-reference cost shows NGCC is strongly gas-driven (natural gas about 62 percent of the attribution): its COE swings wide with gas price, so on cheap-gas rows the capture COE falls below the fixed `ref_coe` and the cost of capture turns negative. PC and IGCC are capacity-factor-driven, with fuel a secondary lever (about 12 percent and 19 percent), so their COE moves far less with fuel and they almost never cross below the fixed reference. Allowing `ref_coe` to vary per row (two sections down) removes the negatives where they occur.
+
+### Why IECM's reference-plant uncertainty does not fix this
+
+IECM does let you put uncertainty on the reference-plant Cost of Electricity. The Reference Plant screen has an uncertainty option, and the Uncertainty Editor offers the usual distributions (Normal, Lognormal, Triangular, Uniform, User-defined). But that only samples the reference COE from an independent distribution. It does not tie the reference to the capture plant's fuel or capacity factor, so in any given Monte Carlo row the sampled reference COE is unrelated to that row's operating point. The negatives come from the shared inputs failing to cancel, which is a correlation requirement: the reference has to move with fuel in the same row. An independently sampled reference cannot provide that, so it does not remove the negatives. A reference that tracks the operating conditions has to be built externally, which is what the next section does.
 
 ## The fix: a reference that varies per row
 
 After running the capture-configured plant, run the same plant with capture off and read its no-capture COE as `Technology: Total: Revenue Required ($/MWh)`. Fit that no-capture COE against the inputs, then recompute the cost per row.
 
-The inputs to fit on are **whatever the no-capture run actually varied** — only varied inputs leave a shape in the data; a held-fixed input adds nothing. With the plants now sampled on a common input set (see Results), the no-capture runs for all three power plants vary the same three inputs: **fuel cost, capacity factor, and cooling-water temperature drop** (removal efficiency and scrubber power exist only with capture). The transform search below picks the same winning transforms on every plant, fuel linear, capacity factor as `1/s`, cooling-water temperature drop as `log`, giving combined-fit R-squared of 0.9996-0.9999:
+The inputs to fit on are whatever the no-capture run actually varied: only varied inputs leave a shape in the data, and a held-fixed input adds nothing. With the plants now sampled on a common input set (see Results), the no-capture runs for all three power plants vary the same three inputs: fuel cost, capacity factor, and cooling-water temperature drop (removal efficiency and scrubber power exist only with capture). The transform search below picks the same winning transforms on every plant, fuel linear, capacity factor as `1/s`, cooling-water temperature drop as `log`, giving combined-fit R-squared of 0.9996 to 0.9999:
 
     import pandas as pd
     import numpy as np
@@ -81,7 +85,7 @@ Per plant, swap the fuel column: PC and IGCC use `Total Delivered Cost (as-fired
 
 Picking each input's transform by eye is slow and misses the joint optimum (the best transform for one input depends on the others). The selection has two steps: (1) brute-force the transforms to get the best combined fit, then (2) decide which inputs to keep by cross-validation, not by training R-squared.
 
-**Step 1: search the transforms.** Try every transform combination and keep the best combined R-squared. Each fit is a 200-row regression, so even many inputs stay fast (10 inputs x 3 transforms is ~59,000 fits, a few seconds).
+**Step 1: search the transforms.** Try every transform combination and keep the best combined R-squared. Each fit is a 200-row regression, so even many inputs stay fast (10 inputs x 3 transforms is about 59,000 fits, a few seconds).
 
     import numpy as np
     from itertools import product
@@ -121,7 +125,7 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
     for n, c in zip(combo, inputs):
         print(f"   {c}  ->  {n}")
 
-**Step 2 — decide inclusion by cross-validation.** Training R-squared never falls when a feature is added, so a higher combined R-squared is not evidence the feature belongs, it is arithmetic. The real test is whether an input improves the fit on rows it did not see. Compare 5-fold cross-validated R-squared with and without each input:
+**Step 2: decide inclusion by cross-validation.** Training R-squared never falls when a feature is added, so a higher combined R-squared is not evidence the feature belongs, it is arithmetic. The real test is whether an input improves the fit on rows it did not see. Compare 5-fold cross-validated R-squared with and without each input:
 
     cols = [apply_tf(n, c) for n, c in zip(combo, inputs)]
     full_cv = cross_val_score(LinearRegression(), np.column_stack(cols), y, cv=5, scoring="r2").mean()
@@ -131,7 +135,9 @@ Picking each input's transform by eye is slow and misses the joint optimum (the 
         cv = cross_val_score(LinearRegression(), X, y, cv=5, scoring="r2").mean()
         print(f"   without {c:45s}: CV R2 {cv:.5f}  (change = {full_cv - cv:+.5f})")
 
-**The rule:** keep an input if removing it lowers the cross-validated R-squared (it carries real out-of-sample signal); drop it if the CV R-squared is unchanged or rises (its training-R-squared gain was in-sample inflation only). Do not use an absolute training-R-squared cutoff: when the fit is already near 1.0 there is very little variance left, so even a genuinely useful input shows only a tiny absolute gain, and the cutoff would wrongly reject it. Read the reduction in unexplained variance (1 − R-squared), or just the CV change.
+**The rule:** keep an input if removing it lowers the cross-validated R-squared (it carries real out-of-sample signal); drop it if the CV R-squared is unchanged or rises (its training-R-squared gain was in-sample inflation only). Do not use an absolute training-R-squared cutoff: when the fit is already near 1.0 there is very little variance left, so even a genuinely useful input shows only a tiny absolute gain, and the cutoff would wrongly reject it. Read the reduction in unexplained variance (1 - R-squared), or just the CV change.
+
+What carries the fit is plant-dependent. For the gas plant (NGCC) fuel carries it: natural gas price alone explains R-squared about 0.98 of the no-capture COE, and removing it collapses the fit. For the coal plants (PC, IGCC) capacity factor carries it instead (single-input R-squared about 0.78 to 0.85): coal is cheap, so fuel is a small share of COE, and utilization, which is fixed cost spread over output and hence the `1/s` transform, dominates. Cooling-water temperature drop is negligible everywhere (R-squared about 0.00 to 0.03). This split is exactly where cross-validation matters, and it also explains the negatives: NGCC's fuel-driven COE swings wide enough to cross the fixed reference, while the capacity-driven coal plants barely do.
 
 ## Verification
 
@@ -141,7 +147,7 @@ Put the input values from a row into IECM's no-capture plant and check the fitte
 
 The 14.0-beta hydrogen plant cannot run without capture (Absorber CO2 Removal Efficiency has a minimum of 90 percent and cannot be taken to 0), so no no-capture reference can be built and hydrogen keeps the fixed NETL baseline. Because the hydrogen plant cannot run without capture but the power plants can, all plants' datasets also keep IECM's native frozen column for consistency.
 
-The three power plants (PC, NGCC, IGCC) have now been re-run on a **common input set** — fuel cost, capacity factor, removal efficiency, cooling-water temperature drop, and capture power, so the varying-reference comparison below is no longer confounded by which inputs each plant sampled (the earlier runs varied gross electrical output on PC only). Hydrogen matches the three inputs it shares (fuel cost, capacity factor, removal efficiency).
+The three power plants (PC, NGCC, IGCC) have now been re-run on a common input set: fuel cost, capacity factor, removal efficiency, cooling-water temperature drop, and capture power. The varying-reference comparison below is therefore no longer confounded by which inputs each plant sampled (the earlier runs varied gross electrical output on PC only). Hydrogen matches the three inputs it shares (fuel cost, capacity factor, removal efficiency).
 
 ## Results: varying reference vs fixed reference
 
@@ -157,7 +163,7 @@ The three power plants were rebuilt with a per-row varying reference on the comm
 
 ### 2. Surrogate accuracy
 
-Grouping the six models into **smooth** (Linear, SVR, Polynomial) and **tree** (Random Forest, XGBoost, Gradient Boost), best of each:
+Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random Forest, XGBoost, Gradient Boost), best of each:
 
 **Best smooth model (Polynomial):**
 
@@ -179,12 +185,12 @@ NGCC's Fixed 64.23% MAPE for the best tree model is because the cost crosses zer
 
 ### 3. What drives the cost (SHAP)
 
-The varying reference also changes what the cost is "about". Measured as each input's share of the model's reliance:
+The varying reference also changes what the cost is "about". Measured as each input's share of mean absolute SHAP:
 
 | Plant | Fixed reference | Varying reference |
 |---|---|---|
-| PC   | capacity factor > capture power > removal > fuel | capture power  > capacity factor > removal eff |
+| PC   | capacity factor > capture power > fuel > removal eff | capture power > capacity factor > removal eff |
 | NGCC | fuel/gas > capture power > capacity | capture power > fuel/gas > removal eff > capacity |
 | IGCC | capacity factor > fuel/coal > capture power | capture power > capacity factor > removal eff |
 
-Varying the `ref_coe` the question: "What is the cost of capture versus the same plant, without capture, under the same operating conditions.
+Varying the ref_coe the question: "What is the cost of capture versus the same plant, without capture, under the same operating conditions.
