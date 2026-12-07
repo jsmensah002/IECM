@@ -121,8 +121,8 @@ From the PC run for example, the search selected fuel as `s`, capacity factor as
 
     # feats = the winning (column, transform) pairs from the search above
     feats = [
-        ("<fuel column>",                       lambda s: s),      # linear
-        ("Capacity Factor (%)",                 lambda s: 1/s),    # economies of scale
+        ("<fuel column>",                       lambda s: s),   
+        ("Capacity Factor (%)",                 lambda s: 1/s),   
         ("Cooling Water Temperature Drop (°F)", lambda s: np.log(s)),
     ]
 
