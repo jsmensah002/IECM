@@ -165,7 +165,7 @@ The three power plants were rebuilt with a per-row varying reference on the comm
 
 Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random Forest, XGBoost, Gradient Boost), best of each. CV here means Cross Validation:
 
-**Best smooth model (Polynomial/Linear):**
+**BEST SMOOTH MODEL (POLYNOMIAL/LINEAR):**
 
 **Varying:**
 | Plant | CV R² mean | CV R² std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
@@ -181,7 +181,7 @@ Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random F
 | PC   | 0.9979 | 0.0004 | 0.8297 | 0.0822 | 1.1401 | 0.1228 |
 | IGCC | 0.9999 | 0.0000 | 0.1893 | 0.0212 | 1.0465 | 0.9092 |
 
-**Best tree model (Gradient Boost / XGBoost):**
+**BEST TREE MODEL (GRADIENT BOOST/XGBOOST):**
 
 **Varying:**
 | Plant | CV R² mean | CV R² std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
