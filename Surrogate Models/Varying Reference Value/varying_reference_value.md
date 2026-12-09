@@ -165,23 +165,39 @@ The three power plants were rebuilt with a per-row varying reference on the comm
 
 Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random Forest, XGBoost, Gradient Boost), best of each:
 
-**Best smooth model (Polynomial):**
+**Best smooth model (Polynomial/Linear):**
 
-| Plant | Fixed Test R2 | Varying Test R2 | Fixed MAPE | Varying MAPE |
-|---|---|---|---|---|
-| NGCC | 0.9999 | 0.9998 | 1.90% | 0.30% |
-| PC   | 0.9981 | 0.9952 | 1.00% | 1.04% |
-| IGCC | 0.9994 | 0.9989 | 1.15% | 0.50% |
+**VARYING:**
+| Plant | CV R2 mean | CV R2 std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
+|---|---|---|---|---| ---| ---|
+| NGCC | 0.9998 | 0.0001 | 0.4179 | 0.0554 | 0.3619 | 0.0390 |
+| PC   | 0.9947 | 0.0008 | 0.8662 | 0.0408 | 1.1287 | 0.0486 |
+| IGCC | 0.9996 | 0.0001 | 0.1542 | 0.0217 | 0.3193 | 0.0313 |
+
+**FIXED:**
+| Plant | CV R2 mean | CV R2 std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
+|---|---|---|---|---| ---| ---|
+| NGCC | 1.0000 | 0.0000 | 0.4145 | 0.0688 | 2.8027 | 2.2228 |
+| PC   | 0.9979 | 0.0004 | 0.8297 | 0.0822 | 1.1401 | 0.1228 |
+| IGCC | 0.9999 | 0.0000 | 0.1893 | 0.0212 | 1.0465 | 0.9092 |
 
 **Best tree model (Gradient Boost / XGBoost):**
 
-| Plant | Fixed Test R2 | Varying Test R2 | Fixed MAPE | Varying MAPE |
-|---|---|---|---|---|
-| NGCC | 0.9690 | 0.9377 | 64.23% | 4.97% |
-| PC   | 0.9452 | 0.9435 | 5.32% | 3.28% |
-| IGCC | 0.9716 | 0.9791 | 8.63% | 2.42% |
+**VARYING:**
+| Plant | CV R2 mean | CV R2 std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
+|---|---|---|---|---| ---| ---|
+| NGCC | 0.9501 | 0.0113 | 5.9927 | 0.8436 | 4.6902 | 0.4394 |
+| PC   | 0.9631 | 0.0102 | 2.2819 | 0.3478 | 2.7892 | 0.2973 |
+| IGCC | 0.9702 | 0.0091 | 1.4176 | 0.1678 | 2.7426 | 0.2478 |
 
-NGCC's Fixed 64.23% MAPE for the best tree model is because the cost crosses zero on 67 rows. Dividing error by near-zero true values causes that. Once the varying reference makes the cost strictly positive, MAPE drops to single digits everywhere.
+**FIXED:**
+| Plant | CV R2 mean | CV R2 std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
+|---|---|---|---|---| ---| ---|
+| NGCC | 0.9757 | 0.0046 | 10.9174 | 1.0651 | 96.1741 | 68.1093 |
+| PC   | 0.9551 | 0.0157 | 3.7616 | 0.6120 | 5.1903 | 0.5747 |
+| IGCC | 0.9700 | 0.0056 | 3.3666 | 0.3741 | 15.8261 | 12.5779 |
+
+NGCC's super high CV MAPE (%) mean and CV MAPE (%) std for the best tree model is because the cost crosses zero on 67 rows. Dividing error by near-zero true values causes that. Once the varying reference makes the cost strictly positive, MAPE drops to single digits everywhere.
 
 ### 3. What drives the cost (SHAP)
 
