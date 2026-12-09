@@ -163,7 +163,7 @@ The three power plants were rebuilt with a per-row varying reference on the comm
 
 ### 2. Surrogate accuracy
 
-Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random Forest, XGBoost, Gradient Boost), best of each:
+Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random Forest, XGBoost, Gradient Boost), best of each. CV here means Cross Validation:
 
 **Best smooth model (Polynomial/Linear):**
 
