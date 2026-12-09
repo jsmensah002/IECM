@@ -170,32 +170,32 @@ Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random F
 **Varying:**
 | Plant | CV R² mean | CV R² std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
 |---|---|---|---|---| ---| ---|
-| NGCC | 0.9998 | 0.0001 | 0.4179 | 0.0554 | 0.3619 | 0.0390 |
-| PC   | 0.9947 | 0.0008 | 0.8662 | 0.0408 | 1.1287 | 0.0486 |
-| IGCC | 0.9996 | 0.0001 | 0.1542 | 0.0217 | 0.3193 | 0.0313 |
+| NGCC | 0.9998 | 0.0001 | 0.4179 | **0.0554** | **0.3619** | **0.0390** |
+| PC   | 0.9947 | 0.0008 | 0.8662 | **0.0408** | **1.1287** | **0.0486** |
+| IGCC | 0.9996 | 0.0001 | **0.1542** | 0.0217 | **0.3193** | **0.0313** |
 
 **Fixed:**
 | Plant | CV R² mean | CV R² std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
 |---|---|---|---|---| ---| ---|
-| NGCC | 1.0000 | 0.0000 | 0.4145 | 0.0688 | 2.8027 | 2.2228 |
-| PC   | 0.9979 | 0.0004 | 0.8297 | 0.0822 | 1.1401 | 0.1228 |
-| IGCC | 0.9999 | 0.0000 | 0.1893 | 0.0212 | 1.0465 | 0.9092 |
+| NGCC | **1.0000** | **0.0000** | **0.4145** | 0.0688 | 2.8027 | 2.2228 |
+| PC   | **0.9979** | **0.0004** | **0.8297** | 0.0822 | 1.1401 | 0.1228 |
+| IGCC | **0.9999** | **0.0000** | 0.1893 | **0.0212** | 1.0465 | 0.9092 |
 
 **BEST TREE MODEL (GRADIENT BOOST/XGBOOST):**
 
 **Varying:**
 | Plant | CV R² mean | CV R² std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
 |---|---|---|---|---| ---| ---|
-| NGCC | 0.9501 | 0.0113 | 5.9927 | 0.8436 | 4.6902 | 0.4394 |
-| PC   | 0.9631 | 0.0102 | 2.2819 | 0.3478 | 2.7892 | 0.2973 |
-| IGCC | 0.9702 | 0.0091 | 1.4176 | 0.1678 | 2.7426 | 0.2478 |
+| NGCC | 0.9501 | 0.0113 | **5.9927** | **0.8436** | **4.6902** | **0.4394** |
+| PC   | **0.9631** | **0.0102** | **2.2819** | **0.3478** | **2.7892** | **0.2973** |
+| IGCC | **0.9702** | 0.0091 | **1.4176** | **0.1678** | **2.7426** | **0.2478** |
 
 **Fixed:**
 | Plant | CV R² mean | CV R² std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
 |---|---|---|---|---| ---| ---|
-| NGCC | 0.9757 | 0.0046 | 10.9174 | 1.0651 | 96.1741 | 68.1093 |
+| NGCC | **0.9757** | **0.0046** | 10.9174 | 1.0651 | 96.1741 | 68.1093 |
 | PC   | 0.9551 | 0.0157 | 3.7616 | 0.6120 | 5.1903 | 0.5747 |
-| IGCC | 0.9700 | 0.0056 | 3.3666 | 0.3741 | 15.8261 | 12.5779 |
+| IGCC | 0.9700 | **0.0056** | 3.3666 | 0.3741 | 15.8261 | 12.5779 |
 
 NGCC's super high CV MAPE (%) mean and CV MAPE (%) std for the best tree model is because the cost crosses zero on 67 rows. Dividing error by near-zero true values causes that. Once the varying reference makes the cost strictly positive, MAPE drops to single digits everywhere.
 
