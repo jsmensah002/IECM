@@ -207,6 +207,6 @@ The varying reference also changes what the cost is "about". Measured as each in
 |---|---|---|
 | PC   | capacity factor > capture power > fuel > removal eff | capture power > capacity factor > removal eff |
 | NGCC | fuel/gas > capture power > capacity | capture power > fuel/gas > removal eff > capacity |
-| IGCC | capacity factor > fuel/coal > capture power | capture power > capacity factor > removal eff |
+| IGCC | capacity factor > capture power fuel/coal | capture power > capacity factor > removal eff |
 
 Varying the ref_coe the question: "What is the cost of capture versus the same plant, without capture, under the same operating conditions.
