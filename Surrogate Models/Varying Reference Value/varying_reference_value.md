@@ -183,14 +183,14 @@ Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random F
 
 **Best tree model (Gradient Boost / XGBoost):**
 
-**VARYING:**
+**Varying:**
 | Plant | CV R2 mean | CV R2 std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
 |---|---|---|---|---| ---| ---|
 | NGCC | 0.9501 | 0.0113 | 5.9927 | 0.8436 | 4.6902 | 0.4394 |
 | PC   | 0.9631 | 0.0102 | 2.2819 | 0.3478 | 2.7892 | 0.2973 |
 | IGCC | 0.9702 | 0.0091 | 1.4176 | 0.1678 | 2.7426 | 0.2478 |
 
-**FIXED:**
+**Fixed:**
 | Plant | CV R2 mean | CV R2 std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
 |---|---|---|---|---| ---| ---|
 | NGCC | 0.9757 | 0.0046 | 10.9174 | 1.0651 | 96.1741 | 68.1093 |
