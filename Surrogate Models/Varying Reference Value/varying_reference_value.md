@@ -167,14 +167,14 @@ Grouping the six models into smooth (Linear, SVR, Polynomial) and tree (Random F
 
 **Best smooth model (Polynomial/Linear):**
 
-**VARYING:**
+**Varying:**
 | Plant | CV R2 mean | CV R2 std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
 |---|---|---|---|---| ---| ---|
 | NGCC | 0.9998 | 0.0001 | 0.4179 | 0.0554 | 0.3619 | 0.0390 |
 | PC   | 0.9947 | 0.0008 | 0.8662 | 0.0408 | 1.1287 | 0.0486 |
 | IGCC | 0.9996 | 0.0001 | 0.1542 | 0.0217 | 0.3193 | 0.0313 |
 
-**FIXED:**
+**Fixed:**
 | Plant | CV R2 mean | CV R2 std | CV RMSE mean | CV RMSE std | CV MAPE (%) mean | CV MAPE (%) std |
 |---|---|---|---|---| ---| ---|
 | NGCC | 1.0000 | 0.0000 | 0.4145 | 0.0688 | 2.8027 | 2.2228 |
