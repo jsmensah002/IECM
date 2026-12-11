@@ -11,7 +11,7 @@ come out the same, so the saved equations and SHAP plots are identical.
 The minor differences in some of the RMSE, MAE, and MAPE results (compared to the manual run) is because the pipeline runs in an environment with a newer version of the installed libraries than the original notebooks used. It does not affect the chosen
 models or the saved outputs.
 
-From here the pipeline is the standard: point it at a plant dataset, give it the input
+From here the pipeline is the standard: point it at a plant dataset, give it the inputs
 and target columns, and it trains all targets and saves each one's notebook, metrics,
 SHAP plots and equation automatically.
 
