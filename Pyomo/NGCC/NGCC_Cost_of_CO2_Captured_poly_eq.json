@@ -1,0 +1,397 @@
+{
+  "target": "Important Performance & Cost Factors: Cost of CO2 Captured ($/ton)",
+  "model": "polynomial",
+  "degree": 3,
+  "features": [
+    "Natural Gas Cost ($/mscf)",
+    "Capacity Factor (%)",
+    "Absorber CO2 Removal Efficiency (%)",
+    "Cooling Water Temperature Drop (\u00b0F)",
+    "Amine Scrubber Power Requirement (% MWg)"
+  ],
+  "intercept": 222.574234905718,
+  "terms": [
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1
+      },
+      "coef": 63.27671760899837
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1
+      },
+      "coef": -14.756556178751044
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1
+      },
+      "coef": -0.2247223958198502
+    },
+    {
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": -2.7070171186114167
+    },
+    {
+      "powers": {
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": 8.360951634684774
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 2
+      },
+      "coef": 0.029406412738837377
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Capacity Factor (%)": 1
+      },
+      "coef": 0.05641385125080774
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      },
+      "coef": -0.8511869119824226
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": -0.02401651116694456
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": 0.06583165864533692
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 2
+      },
+      "coef": 0.08907585675922552
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      },
+      "coef": 0.1013508535195548
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": 0.011501586745564821
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": 0.005163355331362202
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 2
+      },
+      "coef": 0.00277711606864592
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": 0.01661728053334471
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": -0.1153070721581438
+    },
+    {
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      },
+      "coef": 0.040889289015762005
+    },
+    {
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": -0.0028724797754477115
+    },
+    {
+      "powers": {
+        "Amine Scrubber Power Requirement (% MWg)": 2
+      },
+      "coef": 0.002145293010238103
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 3
+      },
+      "coef": -0.0010374973337237273
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 2,
+        "Capacity Factor (%)": 1
+      },
+      "coef": -0.0005071599831129486
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 2,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      },
+      "coef": 0.0005283454775936979
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": -7.15559254451431e-05
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 2,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": -0.000998099071484206
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Capacity Factor (%)": 2
+      },
+      "coef": -0.0001528292020265884
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Capacity Factor (%)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      },
+      "coef": -0.0002640544757309072
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Capacity Factor (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": 8.790394181190842e-05
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Capacity Factor (%)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": -0.00046506416875564233
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 2
+      },
+      "coef": 0.0036997519378191065
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": 0.000166554646730695
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": -0.0001865865615658807
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      },
+      "coef": 0.00010585280716788044
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": -0.0001044098687458746
+    },
+    {
+      "powers": {
+        "Natural Gas Cost ($/mscf)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 2
+      },
+      "coef": 4.863542675238039e-05
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 3
+      },
+      "coef": -0.00020290794545615995
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 2,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      },
+      "coef": -0.0002810145273125203
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": -1.014307730808273e-05
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 2,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": 2.198370008669782e-06
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 2
+      },
+      "coef": -0.0002463572442853427
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": -1.0305477792223397e-05
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": -3.926097903585496e-05
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      },
+      "coef": -0.00011991024596835244
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": -1.1971794088638044e-06
+    },
+    {
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 2
+      },
+      "coef": 2.1030491289078897e-05
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 3
+      },
+      "coef": -5.242228350615292e-05
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 2,
+        "Cooling Water Temperature Drop (\u00b0F)": 1
+      },
+      "coef": -6.717320858120057e-05
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 2,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": 0.0005170904970180223
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 2
+      },
+      "coef": -7.412077782976081e-05
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Cooling Water Temperature Drop (\u00b0F)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": 3.9330667730251874e-05
+    },
+    {
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 2
+      },
+      "coef": -6.875846061578699e-05
+    },
+    {
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 3
+      },
+      "coef": -0.0002506588611731036
+    },
+    {
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 2,
+        "Amine Scrubber Power Requirement (% MWg)": 1
+      },
+      "coef": 1.8409324542637684e-05
+    },
+    {
+      "powers": {
+        "Cooling Water Temperature Drop (\u00b0F)": 1,
+        "Amine Scrubber Power Requirement (% MWg)": 2
+      },
+      "coef": -3.912454478038573e-06
+    },
+    {
+      "powers": {
+        "Amine Scrubber Power Requirement (% MWg)": 3
+      },
+      "coef": 4.674940950534313e-05
+    }
+  ],
+  "transform": "none",
+  "scaled": false
+}
