@@ -1,0 +1,10 @@
+{
+  "intercept": 589.0881209075196,
+  "coefficients": {
+    "Total Delivered Cost (as-fired) ($/ton)": 0.00031322285654541206,
+    "Capacity Factor (%)": 0.0002024538935671435,
+    "Absorber CO2 Removal Efficiency (%)": -0.05738897072546309,
+    "Cooling Water Temperature Drop (\u00b0F)": 0.00017396388198609024,
+    "Amine Scrubber Power Requirement (% MWg)": -6.499906385582309
+  }
+}
