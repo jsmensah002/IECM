@@ -4,3 +4,4 @@ All columns that need to be generated manually must be done in the dataset csv f
 before running the pipeline (e.g. Hydrogen's Cost of CO2 Captured was manually generated first).
 This script is specifically designed to identify the lowest cost ($/hour) across the cluster at a given CO2 capture target. 
 Optimising for any other objective would require modifying the script accordingly.
+The dynamic script to accomodate different obejctives and constraints is in progress..
