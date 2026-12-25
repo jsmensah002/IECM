@@ -1,8 +1,0 @@
-{
-  "intercept": 127.18021085521102,
-  "coefficients": {
-    "Natural Gas Cost ($/MMBtu, HHV)": 1.5986818825714317e-07,
-    "Capacity Factor (%)": -3.632181631315861e-08,
-    "Absorber CO2 Removal Efficiency (%)": 0.8695674993205412
-  }
-}
