@@ -1,0 +1,10 @@
+{
+  "intercept": -2.98833074907634e-06,
+  "coefficients": {
+    "Natural Gas Cost ($/mscf)": -4.094257479067589e-07,
+    "Capacity Factor (%)": 4.136519194661396e-08,
+    "Absorber CO2 Removal Efficiency (%)": 2.310925503447867,
+    "Cooling Water Temperature Drop (\u00b0F)": 5.1100503098133895e-08,
+    "Amine Scrubber Power Requirement (% MWg)": -4.9657725659303575e-08
+  }
+}
