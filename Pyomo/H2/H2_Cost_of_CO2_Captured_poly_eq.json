@@ -1,0 +1,131 @@
+{
+  "intercept": -10079.425788857232,
+  "degree": 3,
+  "terms": [
+    {
+      "coef": 23.22675321833689,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 1
+      }
+    },
+    {
+      "coef": -8.076336442055362,
+      "powers": {
+        "Capacity Factor (%)": 1
+      }
+    },
+    {
+      "coef": 329.24503810294385,
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -0.04298099091337235,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 2
+      }
+    },
+    {
+      "coef": -0.018938821490752638,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 1,
+        "Capacity Factor (%)": 1
+      }
+    },
+    {
+      "coef": -0.029108896556643515,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": 0.04441005314577685,
+      "powers": {
+        "Capacity Factor (%)": 2
+      }
+    },
+    {
+      "coef": 0.0640876628461349,
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -3.536492611229759,
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": 0.00022111728763721348,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 3
+      }
+    },
+    {
+      "coef": -0.00010498421524524767,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 2,
+        "Capacity Factor (%)": 1
+      }
+    },
+    {
+      "coef": 0.0004953726981930684,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 2,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -6.236823994687361e-06,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 1,
+        "Capacity Factor (%)": 2
+      }
+    },
+    {
+      "coef": 0.00022554665316617845,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 1,
+        "Capacity Factor (%)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -0.00036062927472601077,
+      "powers": {
+        "Natural Gas Cost ($/MMBtu, HHV)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": -0.00014215279526444337,
+      "powers": {
+        "Capacity Factor (%)": 3
+      }
+    },
+    {
+      "coef": -6.4941195732708455e-06,
+      "powers": {
+        "Capacity Factor (%)": 2,
+        "Absorber CO2 Removal Efficiency (%)": 1
+      }
+    },
+    {
+      "coef": -0.0003362216423644027,
+      "powers": {
+        "Capacity Factor (%)": 1,
+        "Absorber CO2 Removal Efficiency (%)": 2
+      }
+    },
+    {
+      "coef": 0.012670587804259089,
+      "powers": {
+        "Absorber CO2 Removal Efficiency (%)": 3
+      }
+    }
+  ]
+}
