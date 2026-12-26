@@ -2,5 +2,4 @@ This script automates the full end to end pipeline from Datasets to Pyomo,
 while saving every file for cross-checking or editing where necessary.
 All columns that need to be generated manually must be done in the dataset csv files 
 before running the pipeline (e.g. Hydrogen's Cost of CO2 Captured was manually generated first).
-This dynamic script accomodates different obejctives and constraints - based on this pipeline's inputs and targets.
-Any dataset with different inputs and targets would require editing the script accordingly.  
+This dynamic script accomodates different obejctives and constraints. 
