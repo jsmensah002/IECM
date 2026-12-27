@@ -3,3 +3,4 @@ while saving every file for cross-checking or editing where necessary.
 All columns that need to be generated manually must be done in the dataset csv files 
 before running the pipeline (e.g. Hydrogen's Cost of CO2 Captured was manually generated first).
 This dynamic script accomodates different obejctives and constraints. 
+Go through the saved files and make any changes needed. 
