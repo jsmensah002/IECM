@@ -1,0 +1,2394 @@
+#!/usr/bin/env python3
+"""
+cluster.py: ONE-FILE pipeline, surrogate models + Pyomo optimisation layer for a cluster (DRAFT 19).
+
+Run it from the folder where you want everything saved:
+    mkdir MyCluster && cd MyCluster
+    python3 ~/cluster.py
+
+Part 1 (surrogates): drag in every plant CSV. Each plant is shown one by one:
+  1. You can ADD CALCULATED COLUMNS (columns listed with letters A, B, C ...). You type a formula such as O*F,
+     the script works out the unit (so units cancel the way they should), you confirm it, then name the column.
+     Numbers can carry units (multipliers), e.g.  1 MWh / 1000 kWh   2000 lb / 1 ton   77.01 $/MWh
+     A calculation you used for earlier plants can be repeated for the next plant in one step
+     (columns are matched by their name after the ':' , so 'Cost of CO2 Captured ($/ton)' matches
+     'Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)').
+     The new columns are saved into each plant's CSV (in the plant's folder; your original file is untouched).
+  2. You type ITS inputs and targets (numbers), and the new columns can be used as either.
+  The surrogate pipeline then runs for every plant and target, and each plant gets its own folder
+  (CSV, xlsx, ipynb, SHAP PNGs, *_eq.json, *.pkl).
+Part 2 (Pyomo): plant by plant you pick the knob(s) and which targets to track (e.g. 1,2,3 or all).
+  Every tracked target becomes a quantity (matched across plants by name and unit). Then you pick the
+  OBJECTIVE (min or max of any quantity) and type CONSTRAINTS like  1 >= 1000  (quantity number, symbol,
+  value). Each quantity is listed with the range the knobs can reach, and a constraint outside that
+  range is refused. The first constraint is the target that gets swept. It writes:
+    cluster_opt.ipynb   cluster_opt.py (same cells as a script)   cluster_app.py (Streamlit)
+  After each run it asks whether you want a NEW objective and constraints. On y you type them and the
+  files above (and cluster_sweep.xlsx) are overwritten with the new run, with no need to start over.
+
+SUMS: the objective and the constraints act on the SUM of a quantity over the plants that have it.
+  That is the true cluster figure for amounts (tons/hr, MW, $/hr) but not for rates (lbs/kWh, $/ton),
+  unless the quantity is a calculated amount (rate x production, e.g. $/ton x tons/hr = $/hr).
+
+KNOBS: knobs are a list per plant, so one or several work the same way. Type e.g. 3 or 3,5 at the prompt.
+UNITS: read from the column names (the first brackets), so nothing about units is hardcoded.
+"""
+
+import os, re, sys, json, shlex, math, shutil, subprocess, warnings
+import numpy as np, pandas as pd, joblib
+from sklearn.model_selection import GridSearchCV, KFold, cross_validate
+from sklearn.linear_model import LinearRegression
+from sklearn.svm import SVR
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+from sklearn.preprocessing import StandardScaler, PolynomialFeatures
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import make_scorer, mean_absolute_percentage_error
+from xgboost import XGBRegressor
+
+# harmless warnings that repeat for every plant (long SHAP labels, array vs named columns)
+warnings.filterwarnings("ignore", message=".*Tight layout not applied.*")
+warnings.filterwarnings("ignore", message=".*does not have valid feature names.*")
+
+
+# =====================================================================
+# SETTINGS you can change (everything else reads from your data)
+# =====================================================================
+KNOB_SHORT = {                # a word in a knob's name -> its short table header (add your own)
+    "efficiency": "Eff",
+    "capacity factor": "CF",
+    "temperature": "Temp",
+}
+QTY_LABEL = {}                # quantity key -> display name; filled in from the targets you track
+SOLVER_NAME = "ipopt"
+SOLVER_OPTIONS = {"bound_relax_factor": 0}     # options set on the solver in the notebook
+MARGIN = 0.02                 # the sweep range sits this fraction inside the band the knobs can reach
+GRID_POINTS = 50              # one knob: points scanned across its range to find the band
+N_SAMPLES = 2000              # several knobs: random knob settings tried per plant to find the band
+SWEEP_POINTS = 15             # number of targets in the sweep
+SWEEP_STEP_COUNT = 50         # the app's target step = target range / this
+N_STARTS = 10                 # default random starts per solve in the app
+
+# small helpers shared by this script AND the generated notebook / app (one source of truth)
+HELPERS = r'''
+def unit_of(col):
+    # the unit is the first (...) in a column name: 'Capacity Factor (%)' -> '%'
+    m = re.search(r"\(([^()]*)\)", col)
+    return m.group(1).strip() if m else ""
+
+def with_unit(name, unit):
+    return f"{name} ({unit})" if unit else name
+
+def fmt_num(x):
+    # 1,075.8 for big numbers, 0.512 for small ones
+    return f"{x:,.1f}" if abs(x) >= 100 else f"{x:,.3f}"
+
+def short_knob(col):
+    # short label for a knob column, looked up in KNOB_SHORT (None if no word matches)
+    base = re.sub(r"\([^()]*\)", "", col).lower()
+    for key, short in KNOB_SHORT.items():
+        if key in base:
+            return short
+    return None
+
+def knob_heads(P):
+    # one header per knob position: the shared short label (+ unit) if every plant agrees, else 'Knob 2'
+    heads = []
+    for i in range(max(len(p["knobs"]) for p in P.values())):
+        cols = [p["knobs"][i] for p in P.values() if len(p["knobs"]) > i]
+        shorts = {short_knob(c) for c in cols}
+        units = {unit_of(c) for c in cols}
+        head = shorts.pop() if len(shorts) == 1 and None not in shorts else f"Knob {i + 1}"
+        if len(units) == 1 and "" not in units:
+            head += f" ({units.pop()})"
+        heads.append(head)
+    return heads
+
+# ---- objective and constraints: every tracked target is a quantity you can optimise or constrain ----
+def qty_text(q, units):
+    # 'Cost of CO2 Captured ($/ton)': the quantity's name with its unit
+    return with_unit(QTY_LABEL[q], units[q])
+
+def sum_text(q, units):
+    # the objective and the constraints act on the SUM over the plants, so they say so
+    return "sum of " + qty_text(q, units)
+
+def objective_text(obj, units):
+    return ("minimise " if obj["sense"] == "min" else "maximise ") + sum_text(obj["qty"], units)
+
+def constraint_text(c, units, val=None):
+    v = c["value"] if val is None else val
+    return f"{sum_text(c['qty'], units)} {c['op']} {v:,.2f}"
+
+# the same, worded for the app header: 'Minimise sum of ...'  and  'Sum of ... = 1,500.00'
+OP_SHOW = {"==": "=", ">=": "≥", "<=": "≤"}
+
+def cap(s):
+    return s[:1].upper() + s[1:]
+
+def objective_line(obj, units):
+    return cap(objective_text(obj, units))
+
+def constraint_line(c, units, val=None):
+    v = c["value"] if val is None else val
+    return f"{cap(sum_text(c['qty'], units))} {OP_SHOW[c['op']]} {v:,.2f}"
+
+def mpl(s):
+    # matplotlib reads $...$ as maths, so a literal $ in a plot label needs a backslash
+    return s.replace("$", r"\$")
+
+def qty_expr(m, q, names):
+    # the quantity as an expression of the model: summed over the plants that have it
+    return sum(m.Q[q, n] for n in names if (q, n) in m.Q)
+
+def compare(lhs, op, rhs):
+    if op == "==":
+        return lhs == rhs
+    if op == ">=":
+        return lhs >= rhs
+    return lhs <= rhs
+'''
+exec(HELPERS)      # makes unit_of, qty_text, sum_text, fmt_num, ... available in this script too
+
+
+# =====================================================================
+# SURROGATE PIPELINE (formerly iecm_surrogates.py, now inlined here)
+# 5-fold CV: tunes 6 models on ALL rows (GridSearchCV cv=5), scores each with 5-fold CV,
+# writes a metrics .xlsx, auto-picks the best tree (SHAP) and best smooth model (Pyomo),
+# saves SHAP PNGs, the smooth model (.pkl) + equation (.json) and a re-runnable notebook.
+# =====================================================================
+RANDOM_STATE = 42
+CV = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+SCORING = {"r2": "r2",
+           "rmse": "neg_root_mean_squared_error",
+           "mape": make_scorer(mean_absolute_percentage_error, greater_is_better=False)}
+
+# variable name each model gets in the generated notebook
+VARNAME = {"Linear Regression": "best_reg", "SVR": "best_svr", "Random Forest": "best_rfr",
+           "XGBoost": "best_xgb", "Gradient Boost": "best_gbr", "Polynomial": "best_poly"}
+
+
+# ---------- input helpers ----------
+def ask(prompt):
+    raw = input(prompt).strip().strip('"').strip("'").replace("\\ ", " ")
+    return raw.strip()
+
+def parse_columns(spec, ncols):            # '1-5' or '1,2,3' -> 0-based indices
+    spec = spec.replace(",", " ").strip(); idx = []
+    for tok in spec.split():
+        if "-" in tok:
+            a, b = tok.split("-"); idx.extend(range(int(a), int(b) + 1))
+        else:
+            idx.append(int(tok))
+    idx = [i - 1 for i in idx]
+    for i in idx:
+        if i < 0 or i >= ncols:
+            raise ValueError(f"column {i+1} out of range (file has {ncols} columns)")
+    return idx
+
+def parse_targets(spec, ncols):
+    # Each target column is wrapped in its own [ ] so you can list SEVERAL targets in
+    # one run and the pipeline trains each separately, saving its own .ipynb + .xlsx.
+    # e.g. [4][5][6] -> three separate targets (columns 4, 5, 6). A plain '6' still
+    # works for a single target. The [ ] simply mark where one target ends and the
+    # next begins, so multi-digit columns like [10][11] stay unambiguous.
+    found = re.findall(r"\[\s*(\d+)\s*\]", spec)
+    leftover = re.sub(r"\[\s*\d+\s*\]", "", spec).strip()
+    if found and leftover:
+        raise ValueError(f"unexpected text '{leftover}' in the targets; wrap every column in [ ], like [6][7][15]")
+    idx = [int(n) - 1 for n in found] if found else parse_columns(spec, ncols)
+    for i in idx:
+        if i < 0 or i >= ncols:
+            raise ValueError(f"column {i+1} out of range (file has {ncols} columns)")
+    if not idx:
+        raise ValueError("no target columns given")
+    return idx
+
+def short_target_name(col):
+    name = col.split(":")[-1]
+    name = re.sub(r"\(.*?\)", "", name).replace("&", "and")
+    return re.sub(r"[^0-9A-Za-z]+", "_", name).strip("_")
+
+def plant_from_filename(path):
+    base = os.path.basename(path)
+    return base.split("_")[0] if "_" in base else os.path.splitext(base)[0]
+
+
+# ---------- models (exact grids) ----------
+def build_models():
+    return {
+        "Linear Regression": (Pipeline([("scaler", StandardScaler()), ("reg", LinearRegression())]), {}),
+        "SVR": (Pipeline([("scaler", StandardScaler()), ("svr", SVR())]),
+                {"svr__kernel": ["linear", "rbf"], "svr__C": [0.01, 0.1, 1, 10, 100], "svr__gamma": ["scale"]}),
+        "Random Forest": (RandomForestRegressor(random_state=RANDOM_STATE),
+                {"n_estimators": [100, 300], "max_depth": [None, 5, 10, 20],
+                 "min_samples_split": [2, 5, 10], "min_samples_leaf": [1, 2, 4],
+                 "max_features": ["sqrt", 0.5, 0.7]}),
+        "XGBoost": (XGBRegressor(random_state=RANDOM_STATE),
+                {"n_estimators": [100, 300], "max_depth": [3, 6, 10],
+                 "learning_rate": [0.01, 0.1, 0.3], "subsample": [0.8, 1.0], "colsample_bytree": [0.8, 1.0]}),
+        "Gradient Boost": (GradientBoostingRegressor(random_state=RANDOM_STATE),
+                {"n_estimators": [100, 300], "max_depth": [3, 6, 10],
+                 "learning_rate": [0.01, 0.1, 0.3], "subsample": [0.8, 1.0], "max_features": [0.8, 1.0]}),
+        "Polynomial": (Pipeline([("poly", PolynomialFeatures(include_bias=False)),
+                 ("scaler", StandardScaler()), ("reg", LinearRegression())]), {"poly__degree": [2, 3]}),
+    }
+
+def fit_all(x, y):
+    # tune on ALL rows (GridSearchCV cv=5 does the internal CV); no hold-out
+    fitted = {}
+    for name, (est, grid) in build_models().items():
+        print(f"  training {name} ...", flush=True)
+        s = GridSearchCV(est, grid, cv=5, scoring="r2", n_jobs=-1); s.fit(x, y)
+        fitted[name] = s.best_estimator_
+    return fitted
+
+def metrics_row(name, model, experiment, x, y):
+    res = cross_validate(model, x, y, cv=CV, scoring=SCORING, n_jobs=-1)
+    return {"Experiment": experiment, "Model": name,
+            "CV R2 mean": round(res["test_r2"].mean(), 4),
+            "CV R2 std": round(res["test_r2"].std(), 4),
+            "CV RMSE mean": round(-res["test_rmse"].mean(), 4),
+            "CV RMSE std": round(res["test_rmse"].std(), 4),
+            "CV MAPE (%) mean": round(-res["test_mape"].mean() * 100, 4),
+            "CV MAPE (%) std": round(res["test_mape"].std() * 100, 4)}
+
+
+# ---------- selection: whichever model wins across all CV metrics (rank aggregate) ----------
+def _rank_pick(rows, group):
+    cand = [r for r in rows if r["Model"] in group]
+    crits = [(lambda r: r["CV R2 mean"], True),          # higher better
+             (lambda r: r["CV RMSE mean"], False),       # lower better
+             (lambda r: r["CV MAPE (%) mean"], False),   # lower better
+             (lambda r: r["CV R2 std"], False)]          # lower std = more stable
+    score = {r["Model"]: 0 for r in cand}
+    for keyf, higher in crits:
+        for rank, r in enumerate(sorted(cand, key=keyf, reverse=higher)):
+            score[r["Model"]] += rank                    # 0 = best on that metric
+    return min(cand, key=lambda r: (score[r["Model"]], -r["CV R2 mean"]))["Model"]
+
+def auto_pick_tree(rows):
+    return _rank_pick(rows, {"Random Forest", "XGBoost", "Gradient Boost"})
+
+def auto_pick_smooth(rows):
+    return _rank_pick(rows, {"Linear Regression", "Polynomial"})
+
+def confirm_pick(kind, auto_name, numbered):
+    print(f"\nAuto-pick for {kind}: {auto_name}")
+    c = input("  press Enter to accept, or type the model number to override: ").strip()
+    if c == "": return auto_name
+    if c not in numbered: print("  invalid number, keeping auto-pick."); return auto_name
+    return numbered[c]
+
+
+# ---------- saving: SHAP + equation ----------
+def save_shap(tree_model, x, outdir, base):
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt, shap
+    explainer = shap.TreeExplainer(tree_model); sv = explainer.shap_values(x)
+    shap.summary_plot(sv, x, plot_type="bar", show=False)
+    plt.savefig(os.path.join(outdir, f"{base}_bar.png"), dpi=150, bbox_inches="tight"); plt.close()
+    shap.summary_plot(sv, x, show=False)
+    plt.savefig(os.path.join(outdir, f"{base}_beeswarm.png"), dpi=150, bbox_inches="tight"); plt.close()
+    for i in np.argsort(np.abs(sv).mean(axis=0))[::-1][:2]:
+        feat = x.columns[i]; shap.dependence_plot(feat, sv, x, show=False)
+        slug = re.sub(r"[^0-9A-Za-z]+", "_", feat).strip("_")
+        plt.savefig(os.path.join(outdir, f"{base}_dependence_{slug}.png"), dpi=150, bbox_inches="tight"); plt.close()
+
+def save_equation(name, model, x, outdir, base):
+    feat = list(x.columns)
+    if name == "Polynomial":
+        joblib.dump(model, os.path.join(outdir, f"{base}_poly.pkl"))
+        poly, scaler, reg = model.named_steps["poly"], model.named_steps["scaler"], model.named_steps["reg"]
+        coef = reg.coef_ / scaler.scale_
+        intercept = reg.intercept_ - np.sum(reg.coef_ * scaler.mean_ / scaler.scale_)
+        terms = [{"coef": float(c), "powers": {feat[j]: int(p[j]) for j in range(len(feat)) if p[j] > 0}}
+                 for p, c in zip(poly.powers_, coef)]
+        eq = {"intercept": float(intercept), "degree": int(poly.degree), "terms": terms}
+        P = poly.transform(x.values)
+        assert np.allclose(intercept + P @ coef, model.predict(x)), "poly equation mismatch!"
+        path = os.path.join(outdir, f"{base}_poly_eq.json")
+    else:
+        joblib.dump(model, os.path.join(outdir, f"{base}_linear.pkl"))
+        scaler, reg = model.named_steps["scaler"], model.named_steps["reg"]
+        coef = reg.coef_ / scaler.scale_
+        intercept = reg.intercept_ - np.sum(reg.coef_ * scaler.mean_ / scaler.scale_)
+        eq = {"intercept": float(intercept), "coefficients": {feat[i]: float(coef[i]) for i in range(len(feat))}}
+        assert np.allclose(intercept + x.values @ coef, model.predict(x)), "linear equation mismatch!"
+        path = os.path.join(outdir, f"{base}_linear_eq.json")
+    with open(path, "w") as f: json.dump(eq, f, indent=2)
+    return os.path.basename(path)
+
+
+# ---------- full re-runnable notebook ----------
+SETUP_CELL = """from sklearn.model_selection import GridSearchCV, KFold, cross_validate
+from sklearn.linear_model import LinearRegression
+from sklearn.svm import SVR
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+from sklearn.preprocessing import StandardScaler, PolynomialFeatures
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import make_scorer, mean_absolute_percentage_error
+from xgboost import XGBRegressor
+
+cv = KFold(n_splits=5, shuffle=True, random_state=42)
+scoring = {'r2': 'r2',
+           'rmse': 'neg_root_mean_squared_error',
+           'mape': make_scorer(mean_absolute_percentage_error, greater_is_better=False)}
+
+def report_cv(name, estimator):
+    res = cross_validate(estimator, x, y, cv=cv, scoring=scoring, n_jobs=-1)
+    print(f"{name}")
+    print(f"  CV R2   : {res['test_r2'].mean():.4f} ± {res['test_r2'].std():.4f}")
+    print(f"  CV RMSE : {-res['test_rmse'].mean():.4f} ± {res['test_rmse'].std():.4f}")
+    print(f"  CV MAPE%: {-res['test_mape'].mean()*100:.4f} ± {res['test_mape'].std()*100:.4f}")
+
+print("\\n=== REGRESSION MODELS ===\\n")"""
+
+MODEL_CELLS = {
+ "Linear Regression":
+"""# Linear Regression
+reg_pipe = Pipeline([('scaler', StandardScaler()), ('reg', LinearRegression())])
+reg_grid = GridSearchCV(reg_pipe, {}, cv=5, scoring='r2', n_jobs=-1)
+reg_grid.fit(x, y)
+print("Linear Regression best params:", reg_grid.best_params_)
+best_reg = reg_grid.best_estimator_
+report_cv('Linear Regression', best_reg)""",
+ "SVR":
+"""# SVR
+svr_pipe = Pipeline([('scaler', StandardScaler()), ('svr', SVR())])
+svr_grid = GridSearchCV(svr_pipe,
+    {'svr__kernel': ['linear', 'rbf'], 'svr__C': [0.01, 0.1, 1, 10, 100], 'svr__gamma': ['scale']},
+    cv=5, scoring='r2', n_jobs=-1)
+svr_grid.fit(x, y)
+print("SVR best params:", svr_grid.best_params_)
+best_svr = svr_grid.best_estimator_
+report_cv('SVR', best_svr)""",
+ "Random Forest":
+"""# Random Forest Regressor
+rfr_grid = GridSearchCV(RandomForestRegressor(random_state=42),
+    {'n_estimators': [100, 300], 'max_depth': [None, 5, 10, 20],
+     'min_samples_split': [2, 5, 10], 'min_samples_leaf': [1, 2, 4],
+     'max_features': ['sqrt', 0.5, 0.7]},
+    cv=5, scoring='r2', n_jobs=-1)
+rfr_grid.fit(x, y)
+print("RF best params:", rfr_grid.best_params_)
+best_rfr = rfr_grid.best_estimator_
+report_cv('Random Forest', best_rfr)""",
+ "XGBoost":
+"""# XGBoost Regressor
+xgb_grid = GridSearchCV(XGBRegressor(random_state=42),
+    {'n_estimators': [100, 300], 'max_depth': [3, 6, 10],
+     'learning_rate': [0.01, 0.1, 0.3], 'subsample': [0.8, 1.0], 'colsample_bytree': [0.8, 1.0]},
+    cv=5, scoring='r2', n_jobs=-1)
+xgb_grid.fit(x, y)
+print("XGBoost best params:", xgb_grid.best_params_)
+best_xgb = xgb_grid.best_estimator_
+report_cv('XGBoost', best_xgb)""",
+ "Gradient Boost":
+"""# Gradient Boosting Regressor
+gbr_grid = GridSearchCV(GradientBoostingRegressor(random_state=42),
+    {'n_estimators': [100, 300], 'max_depth': [3, 6, 10],
+     'learning_rate': [0.01, 0.1, 0.3], 'subsample': [0.8, 1.0], 'max_features': [0.8, 1.0]},
+    cv=5, scoring='r2', n_jobs=-1)
+gbr_grid.fit(x, y)
+print("Gradient Boosting best params:", gbr_grid.best_params_)
+best_gbr = gbr_grid.best_estimator_
+report_cv('Gradient Boosting', best_gbr)""",
+ "Polynomial":
+"""# Polynomial
+poly_pipe = Pipeline([('poly', PolynomialFeatures(include_bias=False)),
+                      ('scaler', StandardScaler()), ('reg', LinearRegression())])
+poly_grid = GridSearchCV(poly_pipe, {'poly__degree': [2, 3]}, cv=5, scoring='r2', n_jobs=-1)
+poly_grid.fit(x, y)
+print("Polynomial best params:", poly_grid.best_params_)
+best_poly = poly_grid.best_estimator_
+report_cv('Polynomial', best_poly)""",
+}
+
+def _shap_cell(tree_name):
+    v = VARNAME[tree_name]
+    return (f"# SHAP on the chosen tree model: {tree_name}\n"
+            "import shap, numpy as np\n"
+            f"explainer   = shap.TreeExplainer({v})\n"
+            "shap_values = explainer.shap_values(x)\n"
+            "shap.summary_plot(shap_values, x, plot_type='bar')\n"
+            "shap.summary_plot(shap_values, x)\n"
+            "mean_abs = np.abs(shap_values).mean(axis=0)\n"
+            "order    = np.argsort(mean_abs)[::-1]\n"
+            "for i in order[:2]:\n"
+            "    print('Dependence plot for:', x.columns[i])\n"
+            "    shap.dependence_plot(x.columns[i], shap_values, x)")
+
+def _pyomo_cell(smooth_name, base):
+    if smooth_name == "Polynomial":
+        return (f"# Save the chosen smooth model ({smooth_name}) for Pyomo\n"
+                "import numpy as np, json, joblib\n"
+                f'joblib.dump(best_poly, "{base}_poly.pkl")\n'
+                "poly, scaler, reg = best_poly.named_steps['poly'], best_poly.named_steps['scaler'], best_poly.named_steps['reg']\n"
+                "coef_real = reg.coef_ / scaler.scale_\n"
+                "intercept_real = reg.intercept_ - np.sum(reg.coef_ * scaler.mean_ / scaler.scale_)\n"
+                "feature_names = list(x.columns)\n"
+                "terms = [{'coef': float(c),\n"
+                "          'powers': {feature_names[j]: int(p[j]) for j in range(len(feature_names)) if p[j] > 0}}\n"
+                "         for p, c in zip(poly.powers_, coef_real)]\n"
+                "equation = {'intercept': float(intercept_real), 'degree': int(poly.degree), 'terms': terms}\n"
+                "P = poly.transform(x.values)\n"
+                "assert np.allclose(intercept_real + P @ coef_real, best_poly.predict(x)), 'mismatch!'\n"
+                f'json.dump(equation, open("{base}_poly_eq.json", "w"), indent=2)\n'
+                "print('saved. degree', equation['degree'], 'terms', len(terms))")
+    return (f"# Save the chosen smooth model ({smooth_name}) for Pyomo\n"
+            "import numpy as np, json, joblib\n"
+            f'joblib.dump(best_reg, "{base}_linear.pkl")\n'
+            "scaler, reg = best_reg.named_steps['scaler'], best_reg.named_steps['reg']\n"
+            "coef_real = reg.coef_ / scaler.scale_\n"
+            "intercept_real = reg.intercept_ - np.sum(reg.coef_ * scaler.mean_ / scaler.scale_)\n"
+            "feature_names = list(x.columns)\n"
+            "equation = {'intercept': float(intercept_real),\n"
+            "            'coefficients': {feature_names[i]: float(coef_real[i]) for i in range(len(feature_names))}}\n"
+            "assert np.allclose(intercept_real + x.values @ coef_real, best_reg.predict(x)), 'mismatch!'\n"
+            f'json.dump(equation, open("{base}_linear_eq.json", "w"), indent=2)\n'
+            "print('saved. intercept', equation['intercept'])")
+
+def save_notebook(outdir, base, csv_name, input_cols, target_col, tree_name, smooth_name):
+    import nbformat as nbf
+    inputs_repr = "[\n    " + ",\n    ".join(repr(c) for c in input_cols) + "\n]"
+    cells = [
+        f'import pandas as pd\ndf = pd.read_csv("{csv_name}")\ndf',
+        'df.isna().sum()',
+        'df.duplicated().sum()',
+        f'x = df[{inputs_repr}]\ny = df[{target_col!r}]',
+        SETUP_CELL,
+        MODEL_CELLS["Linear Regression"], MODEL_CELLS["SVR"], MODEL_CELLS["Random Forest"],
+        MODEL_CELLS["XGBoost"], MODEL_CELLS["Gradient Boost"], MODEL_CELLS["Polynomial"],
+        # CV scores for all models
+        ("models = {'Linear Regression': best_reg, 'SVR': best_svr, 'Random Forest': best_rfr,\n"
+         "          'XGBoost': best_xgb, 'Gradient Boost': best_gbr, 'Polynomial': best_poly}\n"
+         "print('\\n=== CV SCORES ===\\n')\n"
+         "for name, model in models.items():\n"
+         "    report_cv(name, model)"),
+        # excel export
+        ("import numpy as np\n"
+         "rows = []\n"
+         "for name, m in models.items():\n"
+         "    res = cross_validate(m, x, y, cv=cv, scoring=scoring, n_jobs=-1)\n"
+         f"    rows.append({{'Experiment': '{base}', 'Model': name,\n"
+         "        'CV R2 mean': round(res['test_r2'].mean(), 4), 'CV R2 std': round(res['test_r2'].std(), 4),\n"
+         "        'CV RMSE mean': round(-res['test_rmse'].mean(), 4), 'CV RMSE std': round(res['test_rmse'].std(), 4),\n"
+         "        'CV MAPE (%) mean': round(-res['test_mape'].mean()*100, 4),\n"
+         "        'CV MAPE (%) std': round(res['test_mape'].std()*100, 4)})\n"
+         "results_df = pd.DataFrame(rows)\n"
+         f'results_df.to_excel("{base}.xlsx", index=False)\n'
+         "print(results_df)"),
+        _shap_cell(tree_name),
+        _pyomo_cell(smooth_name, base),
+    ]
+    nb = nbf.v4.new_notebook()
+    nb.cells = [nbf.v4.new_code_cell(c) for c in cells]
+    with open(os.path.join(outdir, f"{base}.ipynb"), "w", encoding="utf-8") as f:
+        nbf.write(nb, f)
+
+
+# ---------- run one plant + one target ----------
+def run_surrogates(csv_path, input_cols, target_col):
+    df = pd.read_csv(csv_path).dropna(how="all").reset_index(drop=True)
+    nulls = int(df[input_cols + [target_col]].isna().sum().sum())
+    if nulls > 0:
+        print(f"\nERROR: {nulls} null value(s) in selected columns. Fix the dataset and re-run."); sys.exit(1)
+    dups = int(df.duplicated().sum())
+    if dups > 0:
+        print(f"  note: dropping {dups} duplicate row(s)."); df = df.drop_duplicates().reset_index(drop=True)
+
+    x, y = df[input_cols], df[target_col]
+    base = f"{plant_from_filename(csv_path)}_{short_target_name(target_col)}"
+    outdir = os.getcwd()                                   # save into the folder you ran from
+    dest_csv = os.path.join(outdir, os.path.basename(csv_path))
+    if os.path.abspath(csv_path) != os.path.abspath(dest_csv):
+        shutil.copy(csv_path, dest_csv)
+
+    print(f"\nRun: {base}   ({len(df)} rows, {len(input_cols)} inputs)  ->  {outdir}\n")
+    fitted = fit_all(x, y)
+
+    order = ["Linear Regression", "SVR", "Random Forest", "XGBoost", "Gradient Boost", "Polynomial"]
+    rows = [metrics_row(n, fitted[n], base, x, y) for n in order]
+    results_df = pd.DataFrame(rows)
+    results_df.to_excel(os.path.join(outdir, f"{base}.xlsx"), index=False)
+
+    # print the exact same table as the Excel file; the index (1-6) is the model number
+    table = results_df.copy()
+    table.index = range(1, len(table) + 1)
+    print("\n" + table.to_string())
+    numbered = {str(k): r["Model"] for k, r in enumerate(rows, 1)}
+
+    tree_name = confirm_pick("TREE model (SHAP)", auto_pick_tree(rows), numbered)
+    smooth_name = confirm_pick("SMOOTH model (Pyomo)", auto_pick_smooth(rows), numbered)
+
+    print(f"\nUsing {tree_name} for SHAP and {smooth_name} for Pyomo. Saving ...")
+    save_shap(fitted[tree_name], x, outdir, base)
+    eq_file = save_equation(smooth_name, fitted[smooth_name], x, outdir, base)
+    save_notebook(outdir, base, os.path.basename(csv_path), input_cols, target_col, tree_name, smooth_name)
+    print(f"\nDone. Folder: {outdir}\n  {base}.xlsx, {base}.ipynb, SHAP PNGs, {eq_file}")
+
+
+# =====================================================================
+# TEMPLATES for the generated notebook / script (cells) and the Streamlit app.
+# @@TOKENS@@ are filled in by fill().
+# Knobs are a LIST per plant, so one knob or several work the same way.
+# Units, the objective, the constraints and the quantities all come from what you typed in cluster.py.
+# Every tracked target is a quantity; its key is its lower-case name with the unit.
+# The objective and constraints act on the SUM of a quantity over the plants, and are worded that way.
+# =====================================================================
+NB_INTRO = r'''# Cluster optimization layer
+
+Loads the **real surrogate equations** (the saved `*_eq.json` files) for @@PLANT_LIST@@, builds a
+Pyomo model where each plant's **knobs** (the inputs chosen in cluster.py) are the decision variables,
+and solves the objective and constraints below. It then sweeps the first constraint's target and
+plots the result.
+
+**Objective:** @@OBJ_TEXT@@
+
+**Constraints:** @@CONS_TEXT@@.
+
+The objective and the constraints act on the **sum** of each quantity over the plants that have it.
+That sum is the true cluster figure for amounts (tons/hr, MW, \$/hr), but not for rates (lbs/kWh, \$/ton,
+\$/MWh): for a rate it is just the plants' rates added together, not the cluster's own rate, unless the
+quantity is a calculated amount (rate × production, for example \$/ton × tons/hr = \$/hr).@@CALC_TEXT@@'''
+
+NB_IMPORTS = r'''import os, re, json
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from pyomo.environ import (ConcreteModel, Var, Objective, ConstraintList,
+                           NonNegativeReals, minimize, maximize, value, exp)
+from pyomo.opt import SolverFactory, TerminationCondition
+
+# solver statuses that count as a successful solve
+OK_TERM = (TerminationCondition.optimal, TerminationCondition.locallyOptimal)'''
+
+NB_CONFIG = r'''# Each plant: its dataset, its inputs, which inputs are the knobs, and its equation files.
+# Paths are relative to this notebook (which lives in the same folder as the plant folders).
+
+## The knobs are the only inputs the optimiser changes.
+## Every other input is held fixed: the dataset median, unless you typed a value in cluster.py.
+## 'qtys' holds the targets you chose to track: quantity key -> equation file.
+
+PLANTS = {
+@@PLANTS@@
+}
+
+# what to optimise and what to hold to (typed in cluster.py)
+#   sense: 'min' or 'max'      qty: a quantity key (see QTY_LABEL)      op: '==', '>=' or '<='
+# Both act on the SUM of the quantity over the plants that have it.
+# The FIRST constraint is the target that the sweep changes; the others stay fixed.
+OBJECTIVE = @@OBJECTIVE@@
+CONSTRAINTS = @@CONSTRAINTS@@
+
+SOLVER_NAME = @@SOLVER@@
+SOLVER_OPTIONS = @@SOLVER_OPTIONS@@
+
+# short table headers for knobs: a word in the knob's name -> its header (add your own)
+KNOB_SHORT = @@KNOB_SHORT@@
+
+# the name of every quantity (one per tracked target)
+QTY_LABEL = @@QTY_LABEL@@
+
+# small helpers that read units and short names out of the column names, and describe the objective
+@@HELPERS@@
+
+# units come from the column names chosen in cluster.py (the text in the first brackets)
+UNITS = @@UNITS@@
+
+# every quantity the objective and constraints can use, in the order they were listed in cluster.py
+QTYS = list(QTY_LABEL)
+
+# text for headers, labels and printouts
+OBJ_TEXT = objective_text(OBJECTIVE, UNITS)
+OBJ_LABEL = ('Minimum ' if OBJECTIVE['sense'] == 'min' else 'Maximum ') + sum_text(OBJECTIVE['qty'], UNITS)
+Q0 = CONSTRAINTS[0]['qty']
+TARGET_LABEL = with_unit('Sum of ' + QTY_LABEL[Q0] + ' target', UNITS[Q0])      # the swept target, e.g. 'Sum of CO2 Product target (tons/hr)'
+
+# every (plant, knob) pair is one decision variable
+KEYS = [(n, k) for n, p in PLANTS.items() for k in p['knobs']]'''
+
+NB_LOAD = r'''# Load each plant's equations + its fixed inputs & knob ranges, and report data quality.
+for name, p in PLANTS.items():
+    df = pd.read_csv(p['csv']).dropna(how='all')        # drop only the trailing fully-blank row
+    nulls = int(df.isna().sum().sum())                  # real missing cells  -> want 0
+    dups  = int(df.duplicated().sum())                  # duplicate rows       -> want 0
+    inputs = p['inputs']                                # the inputs typed for this plant in cluster.py
+
+    # the knobs are optimised; the other inputs are held at their median (or the value typed in cluster.py)
+    p['fixed']  = {f: float(df[f].median()) for f in inputs if f not in p['knobs']}
+    p['fixed'].update(p.get('fixed_override', {}))      # fixed_override holds any fixed values you typed yourself in cluster.py, so they replace the dataset medians
+
+    # knob ranges come from the dataset, unless overridden in cluster.py
+    p['bounds'] = {k: tuple(p.get('bounds_override', {}).get(k) or (float(df[k].min()), float(df[k].max())))
+                   for k in p['knobs']}
+
+    # p['qtys'] maps each quantity key to the path of its equation file; json.load turns the file into a Python dict
+    # p['eqs'] stores those dicts: quantity key -> equation
+    p['eqs'] = {q: json.load(open(path)) for q, path in p['qtys'].items()}
+
+    # short label + unit for each knob, read from its column name (the full names print in 'Knob values' below)
+    parts = []
+    for i, (k, (lo, hi)) in enumerate(p['bounds'].items()):
+        lab = short_knob(k) or f'Knob {i + 1}'
+        u = unit_of(k)
+        unit_txt = (u if u == '%' else ' ' + u) if u else ''
+        parts.append(f"{lab} {lo:.1f}-{hi:.1f}{unit_txt}")
+    print(f"{name:9}  nulls={nulls}  duplicates={dups}  {', '.join(parts)}  ({len(df)} rows)")'''
+
+NB_MODEL = r'''## PLANTS.keys() gives the plant names
+## m.E[name, knob] is the variable for that plant's knob
+## m.Q[quantity, name] is that plant's value of the quantity, built from its equation
+
+def plant_vals(p, v):
+    # every quantity this plant has, as numbers, for the input values v
+    return {q: equation_value(eq, v) for q, eq in p['eqs'].items()}
+
+def inputs_at(p, side):
+    # the plant's inputs with every knob at its lowest (side=0) or highest (side=1) bound
+    return {**p['fixed'], **{k: p['bounds'][k][side] for k in p['knobs']}}
+
+def show_table(headers, rows, decs, first_left=True):
+    # print a table whose column widths fit the headers and the values
+    # headers: column names | rows: lists of values (text, number or None) | decs: decimals for each column
+    txt = [['' if v is None else v if isinstance(v, str) else f"{v:.{d}f}" for v, d in zip(r, decs)] for r in rows]
+    w = [max([len(h)] + [len(r[i]) for r in txt]) + 2 for i, h in enumerate(headers)]
+    line = '-' * sum(w)
+    def fmt(cells):
+        return ''.join(f"{c:<{w[i]}}" if (i == 0 and first_left) else f"{c:>{w[i]}}" for i, c in enumerate(cells))
+    print(fmt(headers))
+    print(line)
+    for r in txt:
+        if r[0] == 'TOTAL':
+            print(line)
+        print(fmt(r))
+
+def to_df(rows, headers, decs):
+    # the same table as a dataframe, each number column rounded to its decimals (text columns left alone)
+    df = pd.DataFrame(rows, columns=headers)
+    for h, d in zip(headers, decs):
+        if d is not None and pd.api.types.is_numeric_dtype(df[h]):
+            df[h] = df[h].round(d)
+    return df
+
+
+def build_model(target):
+    """Solve OBJECTIVE subject to CONSTRAINTS. `target` replaces the FIRST constraint's value
+    (the sweep changes it); the other constraints keep the values typed in cluster.py.
+    Decision variables = each plant's knobs (the inputs chosen in cluster.py)."""
+    m = ConcreteModel()
+    m.E = Var(KEYS, domain=NonNegativeReals)          # one variable per (plant, knob)
+    for (n, k) in KEYS:
+        m.E[n, k].setlb(PLANTS[n]['bounds'][k][0]); m.E[n, k].setub(PLANTS[n]['bounds'][k][1])       #lb is lower bound, ub is upper bound
+
+    def vmap(name):      # vmap is values map. feature values for this plant: fixed inputs + the knob variables
+        v = dict(PLANTS[name]['fixed']);       # copy the plant's fixed inputs
+        for k in PLANTS[name]['knobs']:
+            v[k] = m.E[name, k];               # add each knob, as a Pyomo variable
+        return v
+
+    # every tracked quantity of every plant, rebuilt straight from the real equations
+    # (q, n) = (quantity key, plant name); a plant only gets an entry for the quantities it has
+    # 'm.'  means it's stored on the model object m
+    m.Q = {(q, n): equation_value(eq, vmap(n)) for n, p in PLANTS.items() for q, eq in p['eqs'].items()}
+
+    # objective: minimise or maximise the SUM of one quantity over the plants, as typed in cluster.py
+    m.obj = Objective(expr=qty_expr(m, OBJECTIVE['qty'], PLANTS),
+                      sense=minimize if OBJECTIVE['sense'] == 'min' else maximize)
+
+    # constraints: each one is  sum of a quantity  ==, >= or <=  value
+    m.cons = ConstraintList()
+    for i, c in enumerate(CONSTRAINTS):
+        rhs = target if i == 0 else c['value']
+        expr = compare(qty_expr(m, c['qty'], PLANTS), c['op'], rhs)
+        if isinstance(expr, (bool, np.bool_)):      # the quantity does not depend on any knob: always met, or never
+            if not expr:
+                raise RuntimeError(f"{constraint_text(c, UNITS, rhs)} can never be met (that quantity does not depend on the knobs).")
+            continue
+        m.cons.add(expr)
+    return m'''
+
+NB_SOLVE = r'''# single solve, to test one target (the first constraint's value you typed in cluster.py)
+solver = SolverFactory(SOLVER_NAME)
+for opt, val in SOLVER_OPTIONS.items():
+    solver.options[opt] = val
+
+print('Objective  :', OBJ_TEXT)
+for c in CONSTRAINTS:
+    print('Constraint :', constraint_text(c, UNITS))
+
+m = build_model(target=CONSTRAINTS[0]['value'])
+res = solver.solve(m)
+if res.solver.termination_condition not in OK_TERM:
+    raise RuntimeError('No feasible solution for the objective and constraints above. Check them and the knob bounds.')
+
+# trying to find the best combo of knob values for the objective, within the constraints
+# The knobs (m.E) are the only free variables. The solver tries values for them.
+# The rest are calculated from the knobs, using the equations. They aren't searched for.
+
+print()
+print(f"Objective value : {value(m.obj):,.3f} {UNITS[OBJECTIVE['qty']]}   ({OBJ_TEXT})")
+for c in CONSTRAINTS:
+    actual = value(qty_expr(m, c['qty'], PLANTS))
+    print(f"  {sum_text(c['qty'], UNITS)} = {actual:,.3f}   (asked: {c['op']} {c['value']:,.3f})")
+print()
+
+print('Knob values :')
+for n, p in PLANTS.items():
+    print(f"  {n}: " + ', '.join(f"{k} = {value(m.E[n, k]):.1f}" for k in p['knobs']))
+print()
+
+# per-plant check table, computed from the solved knob values. The TOTAL row adds the plants up.
+# The knob columns use short headers read from the knob names (see KNOB_SHORT); the full names are in 'Knob values' above.
+# One column per tracked quantity (blank for a plant that does not have it).
+heads = knob_heads(PLANTS)
+max_k = len(heads)
+hdr = ['Plant'] + heads + [qty_text(q, UNITS) for q in QTYS]
+decs = [None] + [2] * max_k + [3] * len(QTYS)
+
+rows = []
+for n, p in PLANTS.items():
+    kn = {k: value(m.E[n, k]) for k in p['knobs']}
+    out = plant_vals(p, {**p['fixed'], **kn})
+    rows.append([n] + list(kn.values()) + [None] * (max_k - len(kn)) + [out.get(q) for q in QTYS])
+
+totals = {q: value(qty_expr(m, q, PLANTS)) for q in QTYS}
+rows.append(['TOTAL'] + [None] * max_k + [totals[q] for q in QTYS])
+show_table(hdr, rows, decs)
+print()
+print("TOTAL is the sum of the plants. That is the true cluster figure for amounts (tons/hr, MW, $/hr).")
+print("For a rate (lbs/kWh, $/ton, $/MWh) it is only the plants' rates added together, unless the quantity is a calculated amount.")
+print(f"Check: {sum_text(OBJECTIVE['qty'], UNITS)} = {totals[OBJECTIVE['qty']]:,.3f}  vs  objective = {value(m.obj):,.3f}")'''
+
+NB_SWEEP = r'''# sweep the target of the first constraint (loop over one target)
+# picks a target, and the solver chooses the knob values (within those bounds) that give the best objective.
+
+targets = np.linspace(@@T_MIN@@, @@T_MAX@@, @@SWEEP_N@@)       # range confirmed in cluster.py (for the first constraint's quantity)
+
+# Sweep the targets, warm-starting from the previous solution to make the sweep smoother
+# A warm start in mathematical optimization means giving the solver a good initial guess for the decision variables
+# before it starts searching, rather than starting from scratch (a "cold start" using zeros or default bounds).
+# A target the constraints can't meet is skipped.
+
+costs, effs, ok = [], [], []
+prev = None                 # Initializes prev as None so the first target in the loop runs without a warm start
+for t in targets:
+    try:
+        m = build_model(t)    # builds a fresh optimization model instance m parameterized for the current target t
+    except RuntimeError as err:
+        print(f"  {TARGET_LABEL} = {fmt_num(t)}: {err}")
+        continue
+    if prev:                                   # warm-start from the previous solution (smoother sweep)
+        for key in KEYS: m.E[key].set_value(prev[key])  # Sets the initial guess for each (plant, knob) to its optimal value from the previous step.
+    res = solver.solve(m)
+    if res.solver.termination_condition not in OK_TERM:
+        print(f"  {TARGET_LABEL} = {fmt_num(t)}: no feasible solution, skipped")
+        continue
+    ok.append(t)
+    costs.append(value(m.obj))
+    effs.append({key: value(m.E[key]) for key in KEYS})
+    prev = effs[-1]
+targets = np.array(ok)
+if len(targets) == 0:
+    raise RuntimeError('No target in the sweep range is feasible. Check the objective and constraints.')
+
+# TABLE A1 and A2: every plant with all its knobs at their lowest (A1) and at their highest (A2),
+# and every tracked quantity at those knob values. One knob column per knob position, with its unit.
+# TOTAL adds the plants up (a quantity a plant does not have is left blank).
+heads = knob_heads(PLANTS)
+max_k = len(heads)
+
+def corner_table(side):
+    hdr = ['Plant'] + heads + [qty_text(q, UNITS) for q in QTYS]
+    decs = [None] + [1] * max_k + [3] * len(QTYS)
+    rows = []
+    tot = {q: 0 for q in QTYS}
+    for n, p in PLANTS.items():
+        out = plant_vals(p, inputs_at(p, side))        # every quantity with every knob at that end of its range
+        kv = [p['bounds'][k][side] for k in p['knobs']] + [None] * (max_k - len(p['knobs']))
+        rows.append([n] + kv + [out.get(q) for q in QTYS])
+        for q, v in out.items():
+            tot[q] += v
+    rows.append(['TOTAL'] + [None] * max_k + [tot[q] for q in QTYS])
+    return hdr, rows, decs
+
+hdrA1, rowsA1, decsA1 = corner_table(0)
+hdrA2, rowsA2, decsA2 = corner_table(1)
+titleA1 = "TABLE A1: all knobs at their lowest"
+titleA2 = "TABLE A2: all knobs at their highest"
+noteA = ("TOTAL is the sum of the plants. With several knobs these corners may not be the true minimum and maximum; "
+         "the true reachable ranges are in the quantity list printed by cluster.py.")
+print(titleA1)
+show_table(hdrA1, rowsA1, decsA1)
+print()
+print(titleA2)
+show_table(hdrA2, rowsA2, decsA2)
+print()
+print(noteA)
+
+names = list(PLANTS)
+
+# SWEEP TABLE: one row per target, everything side by side
+notes = [f"SWEEP TABLE: each row solves '{OBJ_TEXT}', with the first constraint set to the target in the first column.",
+         "Knob values are chosen automatically by the solver (best objective within the constraints).",
+         "Constraints: " + '; '.join([f"{sum_text(CONSTRAINTS[0]['qty'], UNITS)} {CONSTRAINTS[0]['op']} target"] +
+                                     [constraint_text(c, UNITS) for c in CONSTRAINTS[1:]]),
+         "Each Total column is the sum of the plants: the true cluster figure for amounts (tons/hr, MW, $/hr), not for rates (lbs/kWh, $/ton, $/MWh) unless the quantity is a calculated amount."]
+print()
+for line in notes:
+    print(line)
+print()
+
+# one set of knob columns per plant (headers from KNOB_SHORT / the knob names);
+# after the plants: the cluster total of every quantity in QTYS
+colsS = [TARGET_LABEL]
+decsS = [3]
+for n in names:
+    k_n = len(PLANTS[n]['knobs'])
+    colsS += [f"{n} {h}" for h in heads[:k_n]]
+    decsS += [1] * k_n
+colsS += [with_unit('Sum of ' + QTY_LABEL[q], UNITS[q]) for q in QTYS]
+decsS += [3] * len(QTYS)
+
+rowsS = []
+for t, e in zip(targets, effs):        # loop over each target and the knob values that give the best objective
+    row = [t]                          # start the row with the target
+    tot = {q: 0 for q in QTYS}         # running cluster totals for every quantity
+    for n in names:                    # loop over each plant
+        p = PLANTS[n]                              # get the plant data
+        kv = {k: e[n, k] for k in p['knobs']}      # this plant's knob values
+        out = plant_vals(p, {**p['fixed'], **kv})  # every quantity of this plant: fixed inputs + the knob values
+        row += list(kv.values())                   # add the plant's knob values to the row
+        for q, val in out.items():
+            tot[q] += val                          # running total of each quantity across the cluster
+    rowsS.append(row + [tot[q] for q in QTYS])     # add the cluster-wide totals to the row
+show_table(colsS, rowsS, decsS, first_left=False)'''
+
+NB_EXCEL = r'''# pip install openpyxl   (run once in a terminal if you get an ImportError)
+# uses the tables built in the sweep cell above (A1 and A2: hdrA1 / rowsA1 / decsA1 and hdrA2 / rowsA2 / decsA2,
+# and the sweep table: rowsS / colsS / decsS) and its notes
+
+dfA1 = to_df(rowsA1, hdrA1, decsA1)
+dfA2 = to_df(rowsA2, hdrA2, decsA2)
+dfS = to_df(rowsS, colsS, decsS)
+nA = len(dfA1)
+
+with pd.ExcelWriter('cluster_sweep.xlsx', engine='openpyxl') as xw:
+    # sheet 'Table A': A1 on top, A2 below it, then the note
+    dfA1.to_excel(xw, sheet_name='Table A', index=False, startrow=1)
+    wsA = xw.sheets['Table A']
+    wsA.cell(row=1, column=1, value=titleA1)
+    dfA2.to_excel(xw, sheet_name='Table A', index=False, startrow=nA + 5)
+    wsA.cell(row=nA + 5, column=1, value=titleA2)
+    wsA.cell(row=2 * nA + 8, column=1, value=noteA)
+
+    dfS.to_excel(xw, sheet_name='Sweep table', index=False, startrow=len(notes) + 1)
+    for i, line in enumerate(notes, start=1):
+        xw.sheets['Sweep table'].cell(row=i, column=1, value=line)
+
+    # widen each column to fit its header
+    for name, df in [('Table A', dfA1), ('Sweep table', dfS)]:
+        ws = xw.sheets[name]
+        for j, c in enumerate(df.columns, start=1):
+            ws.column_dimensions[ws.cell(row=1, column=j).column_letter].width = len(c) + 2
+
+print('saved cluster_sweep.xlsx')'''
+
+NB_PLOT2 = r'''# --- plot 2: how the optimiser sets each plant, one chart per knob ---
+# knobs are grouped by their short label (see KNOB_SHORT: efficiency -> Eff, capacity factor -> CF),
+# so "Absorber CO2 Removal Efficiency (%)" and "CO2 Removal Efficiency (%)" share one chart. Each line is one plant.
+def knob_key(k):
+    return short_knob(k) or re.sub(r"\s+", " ", k.split(":")[-1]).strip().lower()
+
+groups = {}                                     # group key -> {'names': [knob names], 'items': [(plant, knob column)]}
+for (n, k) in KEYS:
+    g = groups.setdefault(knob_key(k), {'names': [], 'items': []})
+    g['names'].append(k.split(":")[-1].strip())
+    g['items'].append((n, k))
+
+for g in groups.values():
+    title = min(g['names'], key=len)            # the shortest name in the group, e.g. 'CO2 Removal Efficiency (%)'
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ys = []
+    for (n, k) in g['items']:
+        y = np.round([e[n, k] for e in effs], 6)            # rounds away solver noise like 1e-10
+        ys.extend(y)
+        ax.plot(targets, y, 'o-', label=mpl(n))
+    ax.ticklabel_format(useOffset=False, axis='y')          # no '1e-10 + 9e1' text next to the axis
+    lo, hi = min(ys), max(ys)
+    if hi - lo < 1e-3:                                      # a flat line: give the axis some room
+        ax.set_ylim(lo - 1, hi + 1)
+    ax.set_xlabel(mpl(TARGET_LABEL))
+    ax.set_ylabel(mpl(title))
+    ax.set_title(mpl('How each plant sets: ' + title))
+    ax.legend(); ax.grid(alpha=.3); fig.tight_layout(); plt.show()'''
+
+
+APP = r'''## Run it from this folder (needs streamlit + pyomo + the solver installed):
+##     python3 -m streamlit run cluster_app.py
+
+"""
+cluster_app.py  -  Streamlit app for the cluster optimizer (generated by cluster.py).
+
+Same surrogate equations and Pyomo model as cluster_opt.ipynb.
+Decision variables = each plant's knobs. Objective and constraints = what you typed in cluster.py.
+The sidebar sets the first constraint's target.
+"""
+
+import os, re, json, html
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import streamlit as st
+from pyomo.environ import (ConcreteModel, Var, Objective, ConstraintList,
+                           NonNegativeReals, minimize, maximize, value, exp)
+from pyomo.opt import SolverFactory, TerminationCondition
+
+# ---------------------------------------------------------------- paths
+BASE = os.path.dirname(os.path.abspath(__file__))          # the folder this file lives in
+def rel(*parts): return os.path.join(BASE, *parts)         # path relative to this file
+
+# 'qtys' holds the targets you chose to track: quantity key -> equation file
+PLANTS_CFG = {
+@@PLANTS@@
+}
+
+# what to optimise and what to hold to (typed in cluster.py); both act on the SUM over the plants
+# The FIRST constraint is the target set in the sidebar; the others stay fixed.
+OBJECTIVE = @@OBJECTIVE@@
+CONSTRAINTS = @@CONSTRAINTS@@
+
+SOLVER_NAME = @@SOLVER@@
+
+# target range confirmed in cluster.py (for the first constraint's quantity)
+T_MIN, T_MAX, T_STEP = @@T_MIN@@, @@T_MAX@@, @@STEP@@
+
+KNOB_SHORT = @@KNOB_SHORT@@
+QTY_LABEL = @@QTY_LABEL@@
+
+@@HELPERS@@
+
+UNITS = @@UNITS@@
+QTYS = list(QTY_LABEL)
+
+# the quantities that were built as calculated columns in cluster.py (rate x production and so on)
+CALC_QTYS = @@CALC_QTYS@@
+
+OBJ_TEXT = objective_text(OBJECTIVE, UNITS)
+OBJ_LABEL = ('Minimum ' if OBJECTIVE['sense'] == 'min' else 'Maximum ') + sum_text(OBJECTIVE['qty'], UNITS)
+Q0 = CONSTRAINTS[0]['qty']
+TARGET_LABEL = with_unit('Sum of ' + QTY_LABEL[Q0] + ' target', UNITS[Q0])
+
+
+# ---------------------------------------------------------------- equation reader (same as notebook)
+def equation_value(eq, vals):
+    """intercept + sum(coef * product(input**power)); works on numbers OR Pyomo vars."""
+    if 'terms' in eq:                         # polynomial
+        scaled = eq.get('scaled', False)
+        total = eq['intercept']
+        for term in eq['terms']:
+            mono = 1.0
+            for feat, power in term['powers'].items():
+                mono = mono * vals[feat] ** power
+            if scaled:
+                total += term['coef'] * (mono - term['mean']) / term['scale']
+            else:
+                total += term['coef'] * mono
+    else:                                     # linear
+        total = eq['intercept']
+        for feat, coef in eq['coefficients'].items():
+            total += coef * vals[feat]
+    if eq.get('transform') == 'log':
+        total = exp(total)
+    return total
+
+
+def knob_keys(P):
+    # every (plant, knob) pair is one decision variable
+    return [(n, k) for n, p in P.items() for k in p['knobs']]
+
+
+# ---------------------------------------------------------------- load once (cached)
+@st.cache_data(show_spinner="Loading surrogate equations...")
+def load_plants():
+    P = {}
+    for name, cfg in PLANTS_CFG.items():
+        df = pd.read_csv(cfg['csv']).dropna(how='all')
+        fixed = {f: float(df[f].median()) for f in cfg['inputs'] if f not in cfg['knobs']}
+        fixed.update(cfg.get('fixed_override', {}))
+        bounds = {k: tuple(cfg.get('bounds_override', {}).get(k) or (float(df[k].min()), float(df[k].max())))
+                  for k in cfg['knobs']}
+        P[name] = {
+            'knobs':  cfg['knobs'],
+            'fixed':  fixed,
+            'bounds': bounds,
+            'eqs':    {q: json.load(open(path)) for q, path in cfg['qtys'].items()},
+        }
+    return P
+
+@st.cache_resource(show_spinner=False)
+def get_solver():
+    return SolverFactory(SOLVER_NAME)
+
+
+# ---------------------------------------------------------------- Pyomo model (same as notebook)
+def build_model(P, target):
+    """Solve OBJECTIVE subject to CONSTRAINTS; `target` replaces the first constraint's value."""
+    keys = knob_keys(P)
+    m = ConcreteModel()
+    m.E = Var(keys, domain=NonNegativeReals)
+    for (n, k) in keys:
+        m.E[n, k].setlb(P[n]['bounds'][k][0]); m.E[n, k].setub(P[n]['bounds'][k][1])
+
+    def vmap(name):
+        v = dict(P[name]['fixed'])
+        for k in P[name]['knobs']:
+            v[k] = m.E[name, k]
+        return v
+
+    m.Q = {(q, n): equation_value(eq, vmap(n)) for n, p in P.items() for q, eq in p['eqs'].items()}
+
+    m.obj = Objective(expr=qty_expr(m, OBJECTIVE['qty'], P),
+                      sense=minimize if OBJECTIVE['sense'] == 'min' else maximize)
+    m.cons = ConstraintList()
+    for i, c in enumerate(CONSTRAINTS):
+        rhs = target if i == 0 else c['value']
+        expr = compare(qty_expr(m, c['qty'], P), c['op'], rhs)
+        if isinstance(expr, (bool, np.bool_)):      # the quantity does not depend on any knob: always met, or never
+            if not expr:
+                raise RuntimeError(f"{constraint_text(c, UNITS, rhs)} can never be met (that quantity does not depend on the knobs).")
+            continue
+        m.cons.add(expr)
+    return m
+
+
+def solve_once(P, solver, target, n_starts=@@N_STARTS@@, seed=0, prev=None):
+    """Solve one target with warm-start (prev) + random multi-start; return the best."""
+    rng = np.random.default_rng(seed)
+    keys = knob_keys(P)
+    starts = ([prev] if prev is not None else []) + \
+             [{(n, k): rng.uniform(*P[n]['bounds'][k]) for (n, k) in keys} for _ in range(n_starts)]
+    best = None
+    for start in starts:
+        m = build_model(P, target)
+        for (n, k) in keys:
+            lb, ub = P[n]['bounds'][k]
+            m.E[n, k].set_value(min(max(start[n, k], lb), ub))
+        s = SolverFactory(SOLVER_NAME)      # new solver for every solve
+        res = s.solve(m)
+        if res.solver.termination_condition not in (TerminationCondition.optimal,
+                                                    TerminationCondition.locallyOptimal):
+            continue
+        c = value(m.obj)
+        better = best is None or (c < best['obj'] if OBJECTIVE['sense'] == 'min' else c > best['obj'])
+        if better:
+            best = {'obj': c,
+                    'E':   {key: value(m.E[key]) for key in keys},
+                    'Q':   {key: value(m.Q[key]) for key in m.Q}}
+    if best is None:
+        raise RuntimeError(f"No feasible solution for target {fmt_num(target)}")
+    return best
+
+
+@st.cache_data(show_spinner="Solving the sweep...")
+def run_sweep(_P, _solver, lo, hi, n_points=@@SWEEP_N@@, n_starts=@@N_STARTS@@):
+    """Full objective-vs-target sweep (cached). Underscores skip hashing the unhashable args."""
+    targets = np.linspace(lo, hi, n_points)
+    objs, effs, ok = [], [], []
+    prev = None
+    for t in targets:
+        try:
+            best = solve_once(_P, _solver, t, n_starts=n_starts, prev=prev)
+        except RuntimeError:
+            continue                      # a target the constraints can't meet is skipped
+        ok.append(t); objs.append(best['obj']); effs.append(best['E']); prev = best['E']
+    if not ok:
+        raise RuntimeError("No target in the sweep range is feasible. Check the objective and constraints.")
+    return np.array(ok), objs, effs
+
+
+# ---------------------------------------------------------------- look and feel
+def esc(s):
+    # safe text for the HTML below; the $ is written as an entity so Streamlit never reads $...$ as maths
+    return html.escape(str(s)).replace("$", "&#36;")
+
+def card(label, val, unit, primary=False):
+    # name on top, number in the middle, unit underneath (always one line, so every card has the same height)
+    cls = "kpi primary" if primary else "kpi"
+    return (f'<div class="{cls}"><div class="lbl">{esc(label)}</div>'
+            f'<div class="val">{esc(val)}</div>'
+            f'<div class="unit">{esc(unit) if unit else "&nbsp;"}</div></div>')
+
+def card_rows(cards):
+    # as many cards as you like, laid out in balanced rows of at most 4:
+    # 8 cards -> 4 + 4, 7 -> 4 + 3, 5 -> 3 + 2, 10 -> 4 + 3 + 3. Every row shares the same column widths.
+    n = len(cards)
+    nrows = -(-n // 4)
+    base, extra = divmod(n, nrows)
+    sizes = [base + 1] * extra + [base] * (nrows - extra)
+    width = max(max(sizes), 3)
+    out, i = [], 0
+    for s in sizes:
+        out.append(f'<div class="kpi-row" style="grid-template-columns: repeat({width}, minmax(0, 1fr));">'
+                   + "".join(cards[i:i + s]) + '</div>')
+        i += s
+    return "".join(out)
+
+def split_head(h):
+    # 'Eff (%)' -> ('Eff', '(%)') so a header can sit on two lines: the name, then the unit under it
+    m = re.match(r"^(.*?)\s*(\([^()]*\))\s*$", h)
+    return (m.group(1), m.group(2)) if m else (h, "")
+
+def html_table(cols, rows):
+    # cols: [(name, unit, number format)]   rows: [(plant, [values])]
+    # headers wrap onto two lines (name, then unit) so any number of columns stays readable
+    head = "<th>Plant</th>" + "".join(
+        "<th>" + esc(nm) + ("<span>" + esc(u) + "</span>" if u else "") + "</th>" for nm, u, _ in cols)
+    body = ""
+    for plant, vals in rows:
+        cells = "".join("<td>" + ("—" if v is None or v != v else f.format(v)) + "</td>"
+                        for v, (_, _, f) in zip(vals, cols))
+        body += "<tr><td>" + esc(plant) + "</td>" + cells + "</tr>"
+    return ('<div class="tbl-wrap"><table class="tbl"><thead><tr>' + head + "</tr></thead><tbody>"
+            + body + "</tbody></table></div>")
+
+def style_axes(ax):
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.grid(alpha=.25)
+
+CSS = """
+<style>
+.block-container {padding-top: 2.2rem; max-width: 1300px;}
+.kpi-row {display: grid; gap: 12px; margin-bottom: 12px;}
+.kpi {border: 1px solid rgba(128,128,128,.28); border-radius: 10px; padding: 14px 16px; background: rgba(128,128,128,.07); min-width: 0;}
+.kpi.primary {border-color: #2f6fed; background: rgba(47,111,237,.10);}
+.kpi .lbl {font-size: .78rem; opacity: .72; line-height: 1.3; min-height: 2.6em; overflow-wrap: anywhere;}
+.kpi .val {font-size: 1.45rem; font-weight: 600; line-height: 1.25; margin-top: 4px; overflow-wrap: anywhere;}
+.kpi .unit {font-size: .8rem; opacity: .65; margin-top: 2px; min-height: 1.2em;}
+.problem {border-left: 3px solid #2f6fed; padding: 6px 14px; margin: 4px 0 14px; font-size: .92rem; line-height: 1.6;}
+.tbl-wrap {overflow-x: auto; border: 1px solid rgba(128,128,128,.28); border-radius: 10px; margin: 4px 0 12px;}
+.tbl {border-collapse: collapse; width: 100%; font-size: .88rem;}
+.tbl th {text-align: right; vertical-align: bottom; padding: 10px 12px; font-weight: 600; line-height: 1.25; min-width: 96px; max-width: 160px; background: rgba(128,128,128,.08); border-bottom: 1px solid rgba(128,128,128,.35);}
+.tbl th span {display: block; font-weight: 400; opacity: .65; font-size: .78rem;}
+.tbl th:first-child, .tbl td:first-child {text-align: left; min-width: 70px; font-weight: 600;}
+.tbl td {padding: 8px 12px; text-align: right; border-bottom: 1px solid rgba(128,128,128,.15); font-variant-numeric: tabular-nums;}
+@media (max-width: 900px) {.kpi-row {grid-template-columns: repeat(2, minmax(0, 1fr)) !important;}}
+</style>
+"""
+
+
+# ================================================================ UI
+st.set_page_config(page_title="Cluster Optimizer", layout="wide")
+st.markdown(CSS, unsafe_allow_html=True)
+
+P = load_plants()
+solver = get_solver()
+
+# --- sidebar: the target and the advanced setting, each with its allowed range underneath ---
+st.sidebar.header("Controls")
+target = st.sidebar.number_input(
+    cap(sum_text(Q0, UNITS)),
+    min_value=float(T_MIN), max_value=float(T_MAX),
+    value=float(min(max(CONSTRAINTS[0]['value'], T_MIN), T_MAX)),
+    step=float(T_STEP), format="%.3f")
+st.sidebar.caption(f"Allowed range: {fmt_num(T_MIN)} to {fmt_num(T_MAX)}")
+with st.sidebar.expander("Advanced"):
+    n_starts = int(st.number_input("Random starts per solve", min_value=1, max_value=50, value=@@N_STARTS@@, step=1,
+                                   help="More starts is more robust against local optima, but slower."))
+    st.caption("Allowed range: 1 to 50")
+
+# --- header ---
+st.title("Cluster Optimizer")
+st.caption("Plants: @@PLANT_LIST@@  ·  solved with the real surrogate equations")
+
+cons_lines = [constraint_line(CONSTRAINTS[0], UNITS, target)] + [constraint_line(c, UNITS) for c in CONSTRAINTS[1:]]
+st.markdown('<div class="problem"><b>Objective:</b>&nbsp; ' + esc(objective_line(OBJECTIVE, UNITS)) + '<br>'
+            + '<b>' + ('Constraint' if len(cons_lines) == 1 else 'Constraints') + ':</b>&nbsp; '
+            + '<br>'.join(esc(s) for s in cons_lines) + '</div>', unsafe_allow_html=True)
+
+# --- single solve at the chosen target ---
+try:
+    with st.spinner("Solving..."):
+        best = solve_once(P, solver, target, n_starts=n_starts)
+except Exception as e:
+    st.error(str(e))
+    st.stop()
+
+oq = OBJECTIVE['qty']
+totals = {q: sum(v for (qq, n), v in best['Q'].items() if qq == q) for q in QTYS}
+sense_word = 'Minimised' if OBJECTIVE['sense'] == 'min' else 'Maximised'
+cards = [card(f"{sense_word}: {QTY_LABEL[oq]}", fmt_num(best['obj']), UNITS[oq], primary=True)]
+for q in QTYS:
+    if q != oq:
+        cards.append(card(QTY_LABEL[q], fmt_num(totals[q]), UNITS[q]))
+st.markdown(card_rows(cards), unsafe_allow_html=True)
+
+tab_dispatch, tab_sweep = st.tabs(["Dispatch", "Sweep"])
+
+# --- tab 1: what each plant does at this target ---
+with tab_dispatch:
+    heads = knob_heads(P)
+    cols = [(*split_head(h), "{:.1f}") for h in heads] + \
+           [(QTY_LABEL[q], f"({UNITS[q]})" if UNITS[q] else "", "{:,.3f}") for q in QTYS]
+    rows = []
+    for n in P:
+        knob_vals = [best['E'][n, P[n]['knobs'][i]] if len(P[n]['knobs']) > i else None for i in range(len(heads))]
+        rows.append((n, knob_vals + [best['Q'].get((q, n)) for q in QTYS]))
+    st.markdown(html_table(cols, rows), unsafe_allow_html=True)
+
+# --- tab 2: the sweep curves (cached) with the current target marked ---
+with tab_sweep:
+    try:
+        targets, objs, effs = run_sweep(P, solver, T_MIN, T_MAX, n_starts=n_starts)
+    except Exception as e:
+        st.error(str(e))
+        st.stop()
+
+    left, right = st.columns(2)
+    with left:
+        fig1, ax1 = plt.subplots(figsize=(6, 3.8), constrained_layout=True)
+        ax1.plot(targets, objs, 'o-', color="#2f6fed")
+        ax1.axvline(target, color='#d9534f', ls='--', lw=1, label='current target')
+        ax1.set_xlabel(mpl(TARGET_LABEL))
+        ax1.set_ylabel(mpl(OBJ_LABEL))
+        ax1.set_title('Objective across the target range', fontsize=11)
+        style_axes(ax1); ax1.legend(frameon=False)
+        st.pyplot(fig1)
+
+    with right:
+        fig2, ax2 = plt.subplots(figsize=(6, 3.8), constrained_layout=True)
+        for (n, k) in knob_keys(P):
+            label = n if len(P[n]['knobs']) == 1 else f"{n}: {k}"
+            ax2.plot(targets, [e[n, k] for e in effs], 'o-', label=mpl(label))
+        ax2.axvline(target, color='#d9534f', ls='--', lw=1)
+        ax2.set_xlabel(mpl(TARGET_LABEL))
+        ax2.set_ylabel('Chosen knob value')
+        ax2.set_title('How each plant is dialled', fontsize=11)
+        style_axes(ax2); ax2.legend(frameon=False)
+        st.pyplot(fig2)
+
+with st.expander("How to read these numbers"):
+    calc_names = [qty_text(q, UNITS) for q in CALC_QTYS if q in QTYS]
+    text = (
+        "**Every total on this page is the sum over the plants that report that quantity.**\n\n"
+        "- **Amounts** (tons/hr, MW, \\$/hr): the sum is the true cluster figure.\n"
+        "- **Rates and ratios** (lbs/kWh, \\$/ton, \\$/MWh): a plain sum is *not* a cluster rate. It only adds the "
+        "plants' rates together, so it has no physical meaning on its own.\n"
+        "- **Calculated columns:** when a rate has been turned into an amount in cluster.py "
+        "(for example \\$/ton × tons/hr = \\$/hr), the sum of that amount *is* the true cluster total. "
+        "The cluster-wide rate is then that total divided by the total production it is based on "
+        "(total \\$/hr ÷ total tons/hr = \\$/ton).\n"
+    )
+    if calc_names:
+        text += "\nCalculated in this run: " + "; ".join(calc_names).replace("$", "\\$") + ".\n"
+    text += ("\nThe objective and constraints use these sums. They are fixed in cluster.py; "
+             "change the target in the sidebar to re-solve.")
+    st.markdown(text)
+'''
+
+NB_EQUATION = r'''## '*' stands for any file ending in _eq.json
+## loaded means it was opened with json.load (in the next cell); eq is the contents of the file
+## scale measures how spread out that term's values are in your data (std). Wide spread means a big scale, tiny spread means a small scale
+## Without scale, a term like x² that swings from 0 to 10,000 would drown out a term that only moves from 0 to 1.
+
+def equation_value(eq, vals):
+    """Rebuild one saved surrogate equation.
+    eq   : loaded *_eq.json
+           poly   -> intercept + terms  (each term: coef, powers[, mean, scale])
+           linear -> intercept + coefficients
+    vals : {feature_name: number OR Pyomo variable}
+
+    Two optional flags may appear on an equation:
+      scaled=True    -> the StandardScaler is kept inside the equation
+                        (term = coef * (monomial - mean) / scale). Used when unscaling a
+                        high-degree poly over a wide input range would lose precision.
+      transform=log  -> the equation predicts log(value); wrap the result in exp() to get
+                        back to real units.
+
+    Works with plain numbers (to check if the equation matches the model's prediction on a known row)
+    and Pyomo variables (to optimise)."""
+
+    if 'terms' in eq:                         # polynomial
+        scaled = eq.get('scaled', False)      # check whether the scaled flag is there. If it isn't, use False.
+        total  = eq['intercept']              # start the running total at the intercept (the constant). Each term gets added to it.
+        for term in eq['terms']:              # go through the terms one at a time
+            mono = 1.0                        # mono is short for monomial, one term's product of inputs. start with mono = 1 because 1 is the "do nothing" number for multiplication
+            for feat, power in term['powers'].items():
+                mono = mono * vals[feat] ** power
+            if scaled:
+                total += term['coef'] * (mono - term['mean']) / term['scale']
+            else:
+                total += term['coef'] * mono
+    else:                                      # linear
+        total = eq['intercept']
+        for feat, coef in eq['coefficients'].items():
+            total += coef * vals[feat]
+
+    if eq.get('transform') == 'log':           # equation is in log space -> back to real units
+        total = exp(total)
+    return total'''
+
+NB_PLOT1 = r'''# plot 1: objective at each target
+plt.figure(figsize=(7, 4))
+plt.plot(targets, costs, 'o-')
+plt.xlabel(mpl(TARGET_LABEL))
+plt.ylabel(mpl(OBJ_LABEL))
+plt.title('Objective at each target')
+plt.grid(alpha=.3); plt.tight_layout(); plt.show()'''
+
+
+# =====================================================================
+# generation helpers
+# =====================================================================
+def fill(tpl, **kw):
+    for k, v in kw.items():
+        tpl = tpl.replace(f"@@{k}@@", str(v))
+    return tpl
+
+
+def plants_literal(cfg, app=False):
+    # app=True writes rel('PC', 'file') path calls, otherwise plain relative path strings
+    def fmt(path):
+        if app:
+            return "rel(" + ", ".join(repr(x) for x in path.split("/")) + ")"
+        return repr(path)
+    lines = []
+    for n, p in cfg["plants"].items():
+        lines.append(f"    {n!r}: {{")
+        lines.append(f"        'csv':    {fmt(p['csv'])},")
+        lines.append(f"        'knobs':  {p['knobs']!r},")
+        lines.append(f"        'inputs': {p['inputs']!r},")
+        items = ", ".join(f"{q!r}: {fmt(path)}" for q, path in p["qtys"].items())
+        lines.append(f"        'qtys': {{{items}}},")
+        if p["fixed_override"]:
+            lines.append(f"        'fixed_override': {p['fixed_override']!r},")
+        if p["bounds_override"]:
+            lines.append(f"        'bounds_override': {({k: tuple(v) for k, v in p['bounds_override'].items()})!r},")
+        lines.append("    },")
+    return "\n".join(lines)
+
+
+# ---------- quantities: every target you track becomes a quantity ----------
+def qty_name(col):
+    # a column's quantity name: the text after the last ':' (the group prefix is dropped), unit kept
+    return col.split(":")[-1].strip()
+
+def qty_key(col):
+    # the key that matches the same quantity across plants: its name + unit, lower case
+    return re.sub(r"\s+", " ", qty_name(col)).lower()
+
+def qty_label(col):
+    # the quantity's display name: its name with the unit removed
+    return re.sub(r"\s*\([^()]*\)", "", qty_name(col), count=1).strip()
+
+def quantity_registry(cfg):
+    # {key: {'label', 'unit', 'plants'}} for the tracked targets, across all plants
+    reg = {}
+    for n, p in cfg["plants"].items():
+        for q, col in p["qty_cols"].items():
+            e = reg.setdefault(q, {"label": qty_label(col), "unit": unit_of(col), "plants": []})
+            e["plants"].append(n)
+    return reg
+
+
+def write_outputs(root, cfg, t_lo, t_hi, step):
+    names = list(cfg["plants"])
+    units, obj, cons = cfg["units"], cfg["objective"], cfg["constraints"]
+
+    md = lambda s: s.replace("$", "\\$")          # a literal $ in a notebook markdown cell
+    calc_q = []
+    for q in cfg.get("calc_keys", []):
+        if q in cfg["qtys"] and q not in calc_q:
+            calc_q.append(q)
+    calc_log = cfg.get("calc_log", [])
+    calc_text = ("\n\n**Calculated columns** (built in cluster.py and saved in each plant's CSV):\n\n"
+                 + "\n".join("- " + md(l) for l in calc_log)) if calc_log else ""
+
+    common = dict(PLANT_LIST=", ".join(names),
+                  T_MIN=repr(float(t_lo)), T_MAX=repr(float(t_hi)), STEP=repr(float(step)),
+                  UNITS=repr(units), OBJECTIVE=repr(obj), CONSTRAINTS=repr(cons),
+                  OBJ_TEXT=md(objective_text(obj, units)),
+                  CONS_TEXT=md("; ".join(constraint_text(c, units) for c in cons)),
+                  CALC_TEXT=calc_text, CALC_QTYS=repr(calc_q),
+                  KNOB_SHORT=repr(KNOB_SHORT), QTY_LABEL=repr(QTY_LABEL), HELPERS=HELPERS,
+                  SOLVER=repr(SOLVER_NAME), SOLVER_OPTIONS=repr(SOLVER_OPTIONS),
+                  SWEEP_N=SWEEP_POINTS, N_STARTS=N_STARTS)
+
+    cells = [
+        ("markdown", fill(NB_INTRO, **common)),
+        ("code", NB_IMPORTS),
+        ("code", fill(NB_CONFIG, PLANTS=plants_literal(cfg), **common)),
+        ("code", NB_EQUATION),
+        ("code", NB_LOAD),
+        ("code", NB_MODEL),
+        ("code", NB_SOLVE),
+        ("code", fill(NB_SWEEP, **common)),
+        ("code", NB_EXCEL),
+        ("code", NB_PLOT1),
+        ("code", NB_PLOT2),
+    ]
+
+    # notebook
+    import nbformat as nbf
+    nb = nbf.v4.new_notebook()
+    nb.cells = [nbf.v4.new_markdown_cell(s) if k == "markdown" else nbf.v4.new_code_cell(s) for k, s in cells]
+    with open(os.path.join(root, "cluster_opt.ipynb"), "w", encoding="utf-8") as f:
+        nbf.write(nb, f)
+
+    # the same cells as a plain script (# %% cell markers)
+    parts = []
+    for kind, src in cells:
+        if kind == "markdown":
+            parts.append("# %% [markdown]\n" + "\n".join(("# " + l).rstrip() for l in src.split("\n")))
+        else:
+            parts.append("# %%\n" + src)
+    with open(os.path.join(root, "cluster_opt.py"), "w", encoding="utf-8") as f:
+        f.write("\n\n".join(parts) + "\n")
+
+    # Streamlit app
+    with open(os.path.join(root, "cluster_app.py"), "w", encoding="utf-8") as f:
+        f.write(fill(APP, PLANTS=plants_literal(cfg, app=True), **common))
+
+
+# =====================================================================
+# input helpers
+# =====================================================================
+def yes_no(prompt):
+    # explicit answer required: only y or n is accepted
+    while True:
+        a = ask(prompt + " [y/n]: ").lower()
+        if a in ("y", "n"):
+            return a == "y"
+        print("  type y or n.")
+
+
+def collect_csvs():
+    print("Drag your plant dataset CSVs here (one or several at a time).")
+    print("Press Enter on an empty line when you are done.\n")
+    paths = []
+    while True:
+        hint = ". Press Enter to proceed" if paths else ""
+        raw = input(f"  CSV(s) [{len(paths)} added]{hint}: ").strip()
+        if raw == "":
+            if paths:
+                break
+            print("  add at least one CSV first.")
+            continue
+        for tok in shlex.split(raw):
+            tok = os.path.abspath(os.path.expanduser(tok))
+            if not os.path.isfile(tok):
+                print(f"  not found: {tok}")
+            elif tok in paths:
+                print(f"  already added: {os.path.basename(tok)}")
+            else:
+                paths.append(tok)
+                print(f"  added {os.path.basename(tok)}")
+    return paths
+
+
+def ask_columns(prompt, parser, ncols):
+    while True:
+        try:
+            return parser(ask(prompt), ncols)
+        except ValueError as e:
+            print(f"  ERROR: {e}")
+
+
+def find_eq(root, plant, base):
+    # newest of {base}_poly_eq.json / {base}_linear_eq.json, as a '/' path relative to root
+    found = []
+    for kind in ("poly", "linear"):
+        rel = f"{plant}/{base}_{kind}_eq.json"
+        full = os.path.join(root, plant, f"{base}_{kind}_eq.json")
+        if os.path.isfile(full):
+            found.append((os.path.getmtime(full), rel))
+    return max(found)[1] if found else None
+
+
+def pick_numbers(prompt, upper, optional=False, allowed=None):
+    # one or several numbers, like: 3   or   3,5   or   all   (kept in the order typed, no repeats)
+    # optional: Enter gives an empty list | allowed: only these 0-based positions can be picked
+    ok = set(range(upper)) if allowed is None else set(allowed)
+    while True:
+        toks = ask(prompt).replace(",", " ").split()
+        if not toks and optional:
+            return []
+        if toks == ["all"]:
+            return sorted(ok)
+        if toks and all(t.isdigit() and int(t) - 1 in ok for t in toks):
+            return list(dict.fromkeys(int(t) - 1 for t in toks))
+        shown = ", ".join(str(i + 1) for i in sorted(ok))
+        print(f"  type number(s) from: {shown}   (like: 3   or   3,5   or   all)")
+
+
+def ask_float_pair(prompt):
+    while True:
+        s = ask(prompt)
+        if s == "":
+            return None
+        try:
+            a, b = [float(x) for x in s.replace(",", " ").split()]
+            return a, b
+        except ValueError:
+            print("  type two numbers, like: 70 99")
+
+
+# =====================================================================
+# CALCULATED COLUMNS: formulas typed with column letters, with unit algebra
+# A formula like  O*F  is worked out row by row. Every column carries its unit (read from its name),
+# units multiply and cancel the way they should, and you confirm the resulting unit before naming the column.
+# Numbers can carry units too (multipliers / constants), e.g.  1 MWh / 1000 kWh   2000 lb / 1 ton   77.01 $/MWh
+# =====================================================================
+class FormulaError(Exception):
+    pass
+
+UNIT_ALIAS = {"tons": "ton", "tonne": "ton", "tonnes": "ton", "lbs": "lb", "hrs": "hr", "hour": "hr", "hours": "hr"}
+UNIT_EXPAND = {"MWh": {"MW": 1.0, "hr": 1.0}, "kWh": {"kW": 1.0, "hr": 1.0}}   # so $/MWh x MW cancels to $/hr
+FUNCS = {"sqrt", "abs", "ln", "log10", "exp", "frac", "sum", "mean", "min", "max"}
+
+OPS_HELP = """
+Operations you can use (type the column letters, e.g.  B*D   or   sqrt(F)   or   (B*D)/1000 ):
+  +  -  *  /             add, subtract, multiply, divide   (add / subtract need the same unit)
+  ^                      power, with a plain number, e.g. F^2   (sqrt(F) is F^0.5)
+  ( )                    brackets
+  sqrt(x)  abs(x)        square root, absolute value
+  ln(x) log10(x) exp(x)  logs and e^x   (x must be unitless, e.g. F/G with the same unit)
+  sum(A,B,C)  mean(A,B,C)  min(A,B)  max(A,B)   row by row across columns (same unit)
+  frac(A)                a % column -> plain fraction (divides by 100 and drops the %)
+  plain numbers          e.g. *8760 hours per year, /1000   (a number added to a column takes that column's unit)
+  numbers with units     multipliers and constants can carry units, e.g.  1 MWh / 1000 kWh   2000 lb / 1 ton   77.01 $/MWh
+                         ("1000 kWh", "1000 (kWh)" and "(1000 kWh)" all work; the units cancel with the columns' units)
+"""
+
+
+def u_clean(u):
+    return {k: v for k, v in u.items() if abs(v) > 1e-9}
+
+def u_add(a, b, sign=1.0):
+    r = dict(a)
+    for k, v in b.items():
+        r[k] = r.get(k, 0.0) + sign * v
+    return u_clean(r)
+
+def u_scale(a, p):
+    return u_clean({k: v * p for k, v in a.items()})
+
+def same_unit(a, b):
+    return not u_add(a, b, -1.0)
+
+def parse_unit(s):
+    # 'tons/hr' -> {'ton': 1, 'hr': -1};  '$/MWh' -> {'$': 1, 'MW': -1, 'hr': -1};  '% MWg' -> {'%': 1, 'MWg': 1}
+    u = {}
+    for i, part in enumerate(s.split("/")):
+        sign = 1.0 if i == 0 else -1.0
+        for tok in re.split(r"[\s*·]+", part.strip()):
+            m = re.match(r"^(.*?)(?:\^(-?\d+(?:\.\d+)?))?$", tok)
+            base, power = m.group(1), float(m.group(2) or 1.0)
+            if base in ("", "1"):
+                continue
+            base = UNIT_ALIAS.get(base, base)
+            for t, e in UNIT_EXPAND.get(base, {base: 1.0}).items():
+                u[t] = u.get(t, 0.0) + sign * power * e
+    return u_clean(u)
+
+def compact_unit(u):
+    # MW and hr together read better as MWh (same for kW)
+    u = dict(u)
+    for base, comb in (("MW", "MWh"), ("kW", "kWh")):
+        if base in u and "hr" in u and abs(u[base] - u["hr"]) < 1e-9:
+            e = u.pop(base)
+            u.pop("hr")
+            u[comb] = e
+    return u
+
+def unit_text(u):
+    u = compact_unit(u)
+    def one(t, e):
+        e = abs(e)
+        return t if abs(e - 1) < 1e-9 else f"{t}^{e:g}"
+    num = [one(t, e) for t, e in u.items() if e > 0]
+    den = [one(t, e) for t, e in u.items() if e < 0]
+    if not num and not den:
+        return ""
+    s = "·".join(num) if num else "1"
+    if len(den) == 1:
+        s += "/" + den[0]
+    elif den:
+        s += "/(" + "·".join(den) + ")"
+    return s
+
+
+class Quant:
+    # a column's values (or a plain number) together with its unit; num is set when it is a plain number
+    def __init__(self, val, unit=None, num=None):
+        self.val, self.unit, self.num = val, u_clean(unit or {}), num
+
+
+def q_addsub(a, b, op):
+    sign = 1.0 if op == "+" else -1.0
+    if a.num is not None and b.num is not None:
+        unit = {}
+    elif a.num is not None:
+        unit = b.unit                       # a plain number takes the other side's unit
+    elif b.num is not None:
+        unit = a.unit
+    elif same_unit(a.unit, b.unit):
+        unit = a.unit
+    else:
+        raise FormulaError(f"cannot {'add' if sign > 0 else 'subtract'} "
+                           f"{unit_text(a.unit) or 'unitless'} and {unit_text(b.unit) or 'unitless'}: the units differ")
+    num = a.num + sign * b.num if (a.num is not None and b.num is not None) else None
+    return Quant(a.val + sign * b.val, unit, num)
+
+def q_muldiv(a, b, op):
+    both = a.num is not None and b.num is not None
+    if op == "*":
+        return Quant(a.val * b.val, u_add(a.unit, b.unit), a.num * b.num if both else None)
+    if both and b.num == 0:
+        raise FormulaError("division by zero")
+    return Quant(a.val / b.val, u_add(a.unit, b.unit, -1.0), a.num / b.num if both else None)
+
+def q_pow(a, b):
+    if b.num is None or b.unit:
+        raise FormulaError("the power (after ^) must be a plain number, like 2 or 0.5")
+    p = b.num
+    return Quant(np.power(a.val, p), u_scale(a.unit, p), float(np.power(a.num, p)) if a.num is not None else None)
+
+def _q_func(name, args):
+    if name in ("sum", "mean", "min", "max"):
+        need = 2 if name in ("min", "max") else 1
+        if len(args) < need:
+            raise FormulaError(f"{name}() needs at least {need} value(s)")
+        for x in args[1:]:
+            if not same_unit(args[0].unit, x.unit):
+                raise FormulaError(f"{name}() needs the same unit for every value, but got "
+                                   f"{unit_text(args[0].unit) or 'unitless'} and {unit_text(x.unit) or 'unitless'}")
+        stack = np.stack(np.broadcast_arrays(*[np.asarray(x.val, dtype=float) for x in args]))
+        out = {"sum": stack.sum(axis=0), "mean": stack.mean(axis=0),
+               "min": stack.min(axis=0), "max": stack.max(axis=0)}[name]
+        return Quant(out, args[0].unit)
+    if len(args) != 1:
+        raise FormulaError(f"{name}() takes exactly one value")
+    a = args[0]
+    if name == "sqrt":
+        return Quant(np.sqrt(a.val), u_scale(a.unit, 0.5))
+    if name == "abs":
+        return Quant(np.abs(a.val), a.unit)
+    if name == "frac":
+        e = a.unit.get("%", 0.0)
+        if not e:
+            raise FormulaError("frac() needs a column with a % unit")
+        return Quant(a.val / 100.0 ** e, {k: v for k, v in a.unit.items() if k != "%"})
+    if a.unit:
+        raise FormulaError(f"{name}() needs a unitless value, but got {unit_text(a.unit)}. "
+                           "Divide by a column with the same unit first.")
+    return Quant({"ln": np.log, "log10": np.log10, "exp": np.exp}[name](a.val), {})
+
+def q_func(name, args):
+    r = _q_func(name, args)
+    if all(a.num is not None for a in args):
+        r.num = float(r.val)
+    return r
+
+
+class Formula:
+    # reads a formula such as  B*D/1000  and works it out with units. lookup(letter) gives a column's Quant.
+    # letters = the valid column letters (so a word after a number counts as a unit only if it is not a column letter)
+    TOKEN = re.compile(r"\s*(?:(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z]+)|(\*\*|[-+*/^(),]))")
+    UNIT_PAREN = re.compile(r"\s*\(\s*([^()]+?)\s*\)")
+    UNIT_WORD = re.compile(r"\s*([A-Za-z$°%][A-Za-z0-9$°%]*(?:\^-?\d+)?)")
+    UNIT_NEXT = re.compile(r"\s*/\s*([A-Za-z$°%][A-Za-z0-9$°%]*(?:\^-?\d+)?)")
+
+    def __init__(self, text, lookup, letters=None):
+        self.lookup, self.used, self.toks, self.i = lookup, [], [], 0
+        self.letters = {x.upper() for x in (letters or [])}      # the valid column letters
+        text = text.replace("×", "*").replace("÷", "/")
+        pos = 0
+        while pos < len(text):
+            if text[pos:].strip() == "":
+                break
+            m = self.TOKEN.match(text, pos)
+            if not m:
+                raise FormulaError(f"unexpected character '{text[pos:].strip()[0]}'")
+            pos = m.end()
+            if m.group(1):
+                self.toks.append(("num", m.group(1)))
+                found = self._read_unit(text, pos)               # a unit right after the number?
+                if found:
+                    self.toks.append(("unit", found[0]))
+                    pos = found[1]
+            elif m.group(2):
+                self.toks.append(("id", m.group(2)))
+            else:
+                self.toks.append(("op", "^" if m.group(3) == "**" else m.group(3)))
+
+    def _word_ok(self, w):
+        # a unit word is any word that is not a column letter
+        return re.sub(r"\^.*", "", w).upper() not in self.letters
+
+    def _read_unit(self, text, pos):
+        # reads  (kWh)  or  kWh  or  lb/ton  straight after a number; returns (unit text, end position) or None
+        m = self.UNIT_PAREN.match(text, pos)
+        if m and re.fullmatch(r"[A-Za-z0-9$°%^\-/·*\s]+", m.group(1)):
+            words = re.findall(r"[A-Za-z$°%][A-Za-z0-9$°%]*", m.group(1))
+            if words and all(w.upper() not in self.letters for w in words):
+                return m.group(1).strip(), m.end()
+        m = self.UNIT_WORD.match(text, pos)
+        if not m or not self._word_ok(m.group(1)):
+            return None
+        unit, end = m.group(1), m.end()
+        while True:
+            m = self.UNIT_NEXT.match(text, end)
+            if not m or not self._word_ok(m.group(1)):
+                break
+            unit += "/" + m.group(1)
+            end = m.end()
+        return unit, end
+
+    def _peek(self):
+        return self.toks[self.i] if self.i < len(self.toks) else (None, None)
+
+    def _take(self):
+        t = self._peek()
+        self.i += 1
+        return t
+
+    def _is(self, *ops):
+        k, t = self._peek()
+        return k == "op" and t in ops
+
+    def _expect(self, op):
+        if not self._is(op):
+            k, t = self._peek()
+            raise FormulaError(f"expected '{op}'" + (f" but found '{t}'" if k else " before the end"))
+        self.i += 1
+
+    def run(self):
+        with np.errstate(all="ignore"):
+            q = self._expr()
+            if self.i < len(self.toks):
+                raise FormulaError(f"unexpected '{self.toks[self.i][1]}' (is a * missing between two parts?)")
+            if not self.used:
+                raise FormulaError("the calculation does not use any column")
+            val = np.asarray(q.val, dtype=float)
+        if not np.all(np.isfinite(val)):
+            raise FormulaError("the result has blank or invalid values "
+                               "(a blank cell, a division by zero, or a root/log of a negative?)")
+        return Quant(val, q.unit)
+
+    def _expr(self):
+        a = self._term()
+        while self._is("+", "-"):
+            op = self._take()[1]
+            a = q_addsub(a, self._term(), op)
+        return a
+
+    def _term(self):
+        a = self._unary()
+        while self._is("*", "/"):
+            op = self._take()[1]
+            a = q_muldiv(a, self._unary(), op)
+        return a
+
+    def _unary(self):
+        if self._is("-"):
+            self.i += 1
+            a = self._unary()
+            return Quant(-a.val, a.unit, -a.num if a.num is not None else None)
+        if self._is("+"):
+            self.i += 1
+            return self._unary()
+        return self._power()
+
+    def _power(self):
+        a = self._atom()
+        if self._is("^"):
+            self.i += 1
+            return q_pow(a, self._unary())
+        return a
+
+    def _atom(self):
+        k, t = self._take()
+        if k == "num":
+            x = float(t)
+            if self._peek()[0] == "unit":                        # a number with a unit, like 1000 kWh
+                return Quant(x, parse_unit(self._take()[1]))
+            return Quant(x, {}, x)
+        if k == "op" and t == "(":
+            q = self._expr()
+            self._expect(")")
+            return q
+        if k == "id":
+            if self._is("("):
+                name = t.lower()
+                if name not in FUNCS:
+                    raise FormulaError(f"unknown function '{t}' (see the list above)")
+                self.i += 1
+                args = [self._expr()]
+                while self._is(","):
+                    self.i += 1
+                    args.append(self._expr())
+                self._expect(")")
+                return q_func(name, args)
+            letter = t.upper()
+            q = self.lookup(letter)
+            if letter not in self.used:
+                self.used.append(letter)
+            return q
+        raise FormulaError("the calculation ends too early" if k is None else f"unexpected '{t}'")
+
+
+def formula_display(text, names):
+    # the formula with each column letter replaced by that column's name, for printing and the notebook
+    toks = Formula(text, None, names).toks
+    out = []
+    for j, (k, t) in enumerate(toks):
+        nxt = toks[j + 1] if j + 1 < len(toks) else (None, None)
+        if k == "unit":
+            continue
+        if k == "num" and nxt[0] == "unit":
+            out.append(f"({t} {nxt[1]})")
+        elif k == "id" and nxt == ("op", "("):
+            out.append(t.lower())
+        elif k == "id":
+            out.append(names[t.upper()])
+        elif k == "op" and t in ("+", "-", "*", "/"):
+            out.append(f" {'×' if t == '*' else '÷' if t == '/' else t} ")
+        elif k == "op" and t == ",":
+            out.append(", ")
+        else:
+            out.append(t)
+    return re.sub(r"\s+", " ", "".join(out)).strip()
+
+
+def letter_of(i):
+    # 0 -> A, 25 -> Z, 26 -> AA ...
+    s, i = "", i + 1
+    while i:
+        i, r = divmod(i - 1, 26)
+        s = chr(65 + r) + s
+    return s
+
+def show_letters(cols):
+    for i, c in enumerate(cols):
+        print(f"  {letter_of(i)}: {c}")
+
+def column_quant(frame, col):
+    vals = pd.to_numeric(frame[col], errors="coerce").to_numpy(dtype=float)
+    return Quant(vals, parse_unit(unit_of(col)))
+
+
+def ask_new_name(frame, unit):
+    existing = {short_target_name(c) for c in frame.columns}
+    while True:
+        name = ask("Name for the new column (if you leave out the unit in brackets, it is added for you): ")
+        if not name:
+            print("  type a name.")
+            continue
+        if ":" in name:
+            print("  please do not use ':' in the name.")
+            continue
+        if name in frame.columns or not short_target_name(name) or short_target_name(name) in existing:
+            print("  that name is the same as, or too close to, an existing column. Pick another.")
+            continue
+        ut = unit_text(unit)
+        if not unit_of(name):
+            if ut:
+                name = f"{name} ({ut})"
+        elif not same_unit(parse_unit(unit_of(name)), unit):
+            print(f"  note: you typed ({unit_of(name)}) but the math gave ({ut or 'no unit'}). Keeping what you typed.")
+        return name
+
+
+def calc_one(n, frame):
+    # one new calculated column: formula -> unit check -> name. Adds the column to frame and returns the step.
+    cols = list(frame.columns)
+    lmap = {letter_of(i): c for i, c in enumerate(cols)}
+    last = letter_of(len(cols) - 1)
+
+    def lookup(L):
+        if L not in lmap:
+            raise FormulaError(f"'{L}' is not a column letter (the letters go from A to {last})")
+        return column_quant(frame, lmap[L])
+
+    print(OPS_HELP)
+    while True:
+        text = ask("Calculation, using the letters above (e.g. B*D): ")
+        if not text:
+            print("  type a calculation.")
+            continue
+        try:
+            f = Formula(text, lookup, lmap)
+            q = f.run()
+        except FormulaError as e:
+            print(f"  ERROR: {e}")
+            continue
+        refs = {L: lmap[L] for L in f.used}
+        disp = formula_display(text, refs)
+        ut = unit_text(q.unit)
+        print(f"\n  {disp}")
+        print(f"  Unit from the math: {ut if ut else '(none, the units cancel completely)'}")
+        if not yes_no("  Is this the unit you intend?"):
+            print("  OK, enter the calculation again.")
+            continue
+        name = ask_new_name(frame, q.unit)
+        frame[name] = q.val
+        print(f"  added: {name}")
+        return {"text": text, "refs": refs, "name": name, "disp": disp, "udict": q.unit}
+
+
+def replay_steps(n, frame, steps):
+    # repeat calculations typed for another plant. The formulas are matched by COLUMN NAME, not by letter,
+    # because the same letter can be a different column in another plant's file.
+    # A column is found by its exact name first, then by the name after the ':' (qty_key), so
+    # 'Cost of CO2 Captured ($/ton)' matches 'Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)'.
+    new, done = frame.copy(), []
+    print(f"\n  Applying to {n}:")
+    for st in steps:
+        actual, missing = {}, []
+        for L, c in st["refs"].items():
+            if c in new.columns:
+                actual[L] = c
+                continue
+            hits = [x for x in new.columns if qty_key(x) == qty_key(c)]
+            if len(hits) == 1:
+                actual[L] = hits[0]
+            else:
+                missing.append(c)
+        if missing:
+            print(f"  {n} has no column '{missing[0]}', so '{st['name']}' cannot be repeated here.")
+            return None
+        if st["name"] in new.columns:
+            print(f"  {n} already has a column called '{st['name']}'.")
+            return None
+
+        def lookup(L, refs=actual, fr=new):
+            if L not in refs:
+                raise FormulaError(f"'{L}' is not available")
+            return column_quant(fr, refs[L])
+
+        try:
+            q = Formula(st["text"], lookup, actual).run()
+        except FormulaError as e:
+            print(f"  cannot repeat '{st['name']}' for {n}: {e}")
+            return None
+        new[st["name"]] = q.val
+        note = "" if same_unit(q.unit, st["udict"]) else \
+            f"   (note: here the unit is {unit_text(q.unit) or 'unitless'}, before it was {unit_text(st['udict']) or 'unitless'})"
+        print(f"      {st['name']}  =  {formula_display(st['text'], actual)}   unit: {unit_text(q.unit) or 'none'}{note}")
+        done.append(dict(st, udict=q.unit))
+    if yes_no(f"  Is this right for {n}?"):
+        return new, done
+    print("  OK, enter them yourself.")
+    return None
+
+
+def recipe_groups(recipes):
+    # plants that used exactly the same calculations and column names are grouped together
+    groups = {}
+    for p, steps in recipes.items():
+        if steps:
+            key = tuple((s["disp"], s["name"]) for s in steps)
+            groups.setdefault(key, {"plants": [], "steps": steps})["plants"].append(p)
+    return list(groups.values())
+
+
+def offer_copy(n, frame, recipes, order):
+    # offer to repeat the calculations used for earlier plants; returns (new frame, steps) or None
+    groups = recipe_groups(recipes)
+    if not groups:
+        return None
+    label = lambda ps: f"({', '.join(ps)})" if len(ps) > 1 else ps[0]
+    print("\nCalculated columns already entered  (brackets = plants that share the same calculations and column names):")
+    for g in groups:
+        print(f"  {label(g['plants'])}")
+        for s in g["steps"]:
+            print(f"      {s['name']}  =  {s['disp']}")
+    if len(groups) == 1:
+        ps = groups[0]["plants"]
+        who = ps[0] if len(ps) == 1 else ", ".join(ps[:-1]) + " and " + ps[-1] + " (they share the same calculations)"
+        if not yes_no(f"\nRepeat the same calculations used for {who} in {n}?"):
+            return None
+        chosen = groups[0]["steps"]
+    else:
+        valid = {p.lower(): g for g in groups for p in g["plants"]}
+        while True:
+            a = ask(f"\nCopy the calculations of which plant? Type its name "
+                    f"({', '.join(p for g in groups for p in g['plants'])}) or n for new ones: ").lower()
+            if a == "n":
+                return None
+            if a in valid:
+                chosen = valid[a]["steps"]
+                break
+            print("  type one of the plant names above, or n.")
+    return replay_steps(n, frame, chosen)
+
+
+def calc_stage(n, frame, recipes, order):
+    # for one plant: optionally repeat earlier plants' calculations, then add as many new columns as you like
+    steps = []
+    copied = offer_copy(n, frame, recipes, order)
+    if copied:
+        frame, steps = copied
+    while True:
+        print(f"\n{n} columns:")
+        show_letters(list(frame.columns))
+        q = "Do you want to add another calculated column?" if steps else "Do you want to add a new calculated column to this list?"
+        if not yes_no(q):
+            break
+        steps.append(calc_one(n, frame))
+    return frame, steps
+
+
+# =====================================================================
+# objective + constraints
+# =====================================================================
+def parse_objective(s, nq):
+    # 'min 2' or 'max 1' -> ('min' | 'max', 0-based quantity index)
+    m = re.match(r"^\s*(min|max)\w*\s+(\d+)\s*$", s.lower())
+    if not m:
+        return None
+    qi = int(m.group(2)) - 1
+    return (m.group(1), qi) if 0 <= qi < nq else None
+
+
+def parse_constraint(s, nq):
+    # 'number symbol value', like  1 >= 1000  or  2<=70000  -> (0-based quantity index, '==' | '>=' | '<=', value)
+    m = re.match(r"^\s*(\d+)\s*(==|>=|<=|=|>|<)\s*(-?\d[\d,]*\.?\d*(?:[eE][+-]?\d+)?)\s*$", s)
+    if not m:
+        return None
+    qi = int(m.group(1)) - 1
+    if not (0 <= qi < nq):
+        return None
+    op = {"=": "==", ">": ">=", "<": "<="}.get(m.group(2), m.group(2))
+    return qi, op, float(m.group(3).replace(",", ""))
+
+
+def ask_objective_and_constraints(cfg, units, bands):
+    # the quantities offered are exactly the targets you chose to track
+    # bands: {quantity: (lowest, highest)} worked out once in main(), so asking again is instant
+    qtys = list(cfg["qtys"])
+    calc = set(cfg.get("calc_keys", []))
+
+    print("\n=== QUANTITIES (used by the objective and the constraints) ===")
+    print("Note: every total is the sum of the plants that have that quantity. That is the true cluster figure")
+    print("for amounts (tons/hr, MW, $/hr), but for rates (lbs/kWh, $/ton, $/MWh) it is only the plants' rates")
+    print("added together, unless the quantity is a calculated amount you built (rate x production, such as")
+    print("$/ton x tons/hr = $/hr).")
+    print("The objective and the constraints use these sums.")
+    print("Reachable = the lowest and highest value that sum can take across the knobs.\n")
+    for i, q in enumerate(qtys, 1):
+        lo, hi = bands[q]
+        tag = "   [calculated]" if q in calc else ""
+        print(f"  {i}: {qty_text(q, units)}{tag}   reachable sum: {fmt_num(lo)} to {fmt_num(hi)}")
+
+    print("\n=== OBJECTIVE ===")
+    ex = min(2, len(qtys))
+    print(f"Type min or max, then the quantity number, like:  min {ex}   ({objective_text({'sense': 'min', 'qty': qtys[ex - 1]}, units)})")
+    while True:
+        parsed = parse_objective(ask("Objective: "), len(qtys))
+        if parsed:
+            break
+        print(f"  type it like:  min {ex}   or   max 1")
+    objective = {"sense": parsed[0], "qty": qtys[parsed[1]]}
+    print("  objective: " + objective_text(objective, units))
+
+    print("\n=== CONSTRAINTS ===")
+    lo0, hi0 = bands[qtys[0]]
+    mid = (lo0 + hi0) / 2
+    example = f"{mid:.0f}" if abs(mid) >= 100 else f"{mid:.3g}"
+    print("Type each constraint as: number symbol value   (symbol is ==, >= or <=)")
+    print(f"  e.g.  1 >= {example}   means   {sum_text(qtys[0], units)} >= {example}")
+    print("Keep each value inside its reachable range above. Two constraints together can still conflict.")
+    print("The FIRST constraint is the target that gets swept; the others stay fixed.")
+    constraints = []
+    while True:
+        extra = ", Enter to finish" if constraints else ""
+        s = ask(f"Constraint {len(constraints) + 1}{extra}: ")
+        if s == "":
+            if constraints:
+                break
+            print("  add at least one constraint.")
+            continue
+        parsed = parse_constraint(s, len(qtys))
+        if parsed is None:
+            print(f"  type it like:  1 >= {example}")
+            continue
+        qi, op, val = parsed
+        q = qtys[qi]
+        lo, hi = bands[q]
+        tol = 1e-6 * max(1.0, abs(lo), abs(hi))
+        never_met = ((op == "==" and not (lo - tol <= val <= hi + tol)) or
+                     (op == ">=" and val > hi + tol) or
+                     (op == "<=" and val < lo - tol))
+        if never_met:
+            print(f"  not reachable: the {sum_text(q, units)} only ranges from {fmt_num(lo)} to {fmt_num(hi)} "
+                  f"across the knobs, so '{op} {val:,.2f}' can never be met. Try a value inside that range.")
+            continue
+        constraints.append({"qty": q, "op": op, "value": val})
+        print("  added: " + constraint_text(constraints[-1], units))
+    return objective, constraints
+
+
+def eq_eval(eq, vals):
+    # numeric version of equation_value, used only for the range calculations here
+    total = eq["intercept"]
+    if "terms" in eq:
+        scaled = eq.get("scaled", False)
+        for t in eq["terms"]:
+            mono = 1.0
+            for f, pw in t["powers"].items():
+                mono *= vals[f] ** pw
+            if scaled:
+                total += t["coef"] * (mono - t["mean"]) / t["scale"]
+            else:
+                total += t["coef"] * mono
+    else:
+        for f, c in eq["coefficients"].items():
+            total += c * vals[f]
+    if eq.get("transform") == "log":
+        total = math.exp(total)
+    return total
+
+
+def knob_points(p):
+    # knob settings to scan when working out one plant's range
+    ks = p["knobs"]
+    if len(ks) == 1:                         # one knob: an even grid across its range
+        lo, hi = p["bounds"][ks[0]]
+        return [{ks[0]: float(e)} for e in np.linspace(lo, hi, GRID_POINTS)]
+    # several knobs: random points inside the box of knob ranges
+    rng = np.random.default_rng(0)
+    return [{k: float(rng.uniform(*p["bounds"][k])) for k in ks} for _ in range(N_SAMPLES)]
+
+
+def qty_band(root, cfg, q):
+    # lowest and highest value the knobs can give for the SUM of one quantity over the plants that have it
+    lo = hi = 0.0
+    for n, p in cfg["plants"].items():
+        if q not in p["qtys"]:
+            continue
+        eq = json.load(open(os.path.join(root, p["qtys"][q])))
+        vals = [eq_eval(eq, {**p["fixed"], **pt}) for pt in knob_points(p)]
+        lo += min(vals)
+        hi += max(vals)
+    return lo, hi
+
+
+def smoke_test(root):
+    # run the generated script end to end, without opening plot windows
+    print("\nSmoke test: running cluster_opt.py once (no plot windows) ...")
+    env = dict(os.environ, MPLBACKEND="Agg")
+    try:
+        r = subprocess.run([sys.executable, "cluster_opt.py"], cwd=root, env=env,
+                           capture_output=True, text=True, timeout=900)
+        if r.returncode == 0:
+            for line in r.stdout.split("\n"):
+                if line.startswith("TABLE A"):
+                    break
+                print("  " + line)
+            print("  OK: the sweep ran and cluster_sweep.xlsx was saved.")
+        else:
+            print("  smoke test FAILED. Last lines of the error:")
+            print("\n".join("  " + l for l in r.stderr.strip().split("\n")[-12:]))
+    except Exception as e:
+        print(f"  smoke test could not run: {e}")
+
+
+# =====================================================================
+# main
+# =====================================================================
+def main():
+    global confirm_pick
+    print("cluster.py: surrogates + Pyomo optimisation layer (draft 19, one file)\n")
+    root = os.getcwd()
+    print(f"Everything will be saved in: {root}\n")
+
+    # ---------- Part 1a: collect plants, then plant by plant: calculated columns, inputs, targets ----------
+    csvs = collect_csvs()
+    names = [plant_from_filename(p) for p in csvs]
+    if len(set(names)) != len(names):
+        sys.exit(f"ERROR: two files give the same plant name {names}. Plant name = text before the first '_' in the file name.")
+    frames = {n: pd.read_csv(p).dropna(how="all").reset_index(drop=True) for n, p in zip(names, csvs)}
+
+    plant_inputs, plant_targets, plant_csv, recipes = {}, {}, {}, {}
+    for n, p in zip(names, csvs):
+        print(f"\n================ {n} ================")
+
+        # calculated columns (can repeat the calculations of earlier plants)
+        frames[n], recipes[n] = calc_stage(n, frames[n], recipes, names)
+
+        # every plant's CSV (with any new columns) is saved in that plant's folder; the original is left alone
+        folder = os.path.join(root, n)
+        os.makedirs(folder, exist_ok=True)
+        plant_csv[n] = os.path.join(folder, os.path.basename(p))
+        frames[n].to_csv(plant_csv[n], index=False)
+        if recipes[n]:
+            print(f"\nSaved {n}'s CSV with the new column(s) in {n}/{os.path.basename(p)}  (your original file is untouched).")
+
+        cols = list(frames[n].columns)
+        print(f"\n{n}: pick the inputs and targets by number")
+        for i, c in enumerate(cols, 1):
+            print(f"  {i}: {c}")
+        while True:
+            in_idx = ask_columns(f"\n{n} inputs (e.g. 1,2,3,4,5): ", parse_columns, len(cols))
+            tg_idx = ask_columns(f"{n} targets, each wrapped in [] (e.g. [6][7][8]): ", parse_targets, len(cols))
+            overlap = set(in_idx) & set(tg_idx)
+            if overlap:
+                print(f"  ERROR: column(s) {sorted(i + 1 for i in overlap)} are both an input and a target. Try again.")
+                continue
+            break
+        plant_inputs[n] = [cols[i] for i in in_idx]
+        plant_targets[n] = [cols[i] for i in tg_idx]
+
+    auto = yes_no("\nAuto-accept the best-model picks for every plant and target?")
+    if auto:
+        confirm_pick = lambda kind, auto_name, numbered: auto_name
+
+    # ---------- Part 1b: surrogates for every plant ----------
+    for n in names:
+        folder = os.path.join(root, n)
+        os.makedirs(folder, exist_ok=True)
+        os.chdir(folder)
+        try:
+            for t in plant_targets[n]:
+                base = f"{n}_{short_target_name(t)}"
+                if find_eq(root, n, base):
+                    print(f"\n[{n}] {t}: equation already exists, skipping training.")
+                    continue
+                print(f"\n########## {n}: {t} ##########")
+                run_surrogates(plant_csv[n], plant_inputs[n], t)
+        finally:
+            os.chdir(root)
+
+    # ---------- Part 2: Pyomo layer, plant by plant ----------
+    print("\n=== PYOMO OPTIMISATION LAYER ===")
+    cfg = {"plants": {}}
+    for n, csv_path in zip(names, csvs):
+        while True:
+            ins, tgs = plant_inputs[n], plant_targets[n]
+            print(f"\n---------------- {n} ----------------")
+            print("Inputs:")
+            for i, c in enumerate(ins, 1):
+                print(f"  {i}: {c}")
+            knob_idx = pick_numbers("Which inputs are the KNOBS (the ones the optimiser adjusts)? numbers: ", len(ins))
+            knobs = [ins[i] for i in knob_idx]
+
+            # every target can be tracked: it becomes a quantity you can report,
+            # minimise, maximise or constrain, matched across plants by name and unit
+            print("\nTargets the optimiser can track (reported, and usable as the objective or a constraint):")
+            for i, c in enumerate(tgs, 1):
+                print(f"  {i}: {c}")
+            track_idx = pick_numbers("Which targets to track? numbers like 1,2,3 or all: ", len(tgs))
+
+            qtys, qty_cols = {}, {}
+            for i in track_idx:
+                col = tgs[i]
+                q = qty_key(col)
+                if q in qtys:
+                    print(f"  WARNING: '{col}' has the same quantity name as '{qty_cols[q]}', so it was skipped.")
+                    continue
+                rel = find_eq(root, n, f"{n}_{short_target_name(col)}")
+                if rel is None:
+                    sys.exit(f"ERROR: no *_eq.json for {n} / {col}.")
+                qtys[q] = rel
+                qty_cols[q] = col
+
+            print("\nEquation files read:")
+            for rel in qtys.values():
+                print(f"  {rel}")
+
+            fixed, fixed_override = {}, {}
+            print()
+            for f in ins:
+                if f in knobs:
+                    continue
+                med = float(frames[n][f].median())
+                s = ask(f"Fixed value for '{f}'  [median {med:.4g}]\n  Enter = median, or type a number: ")
+                if s:
+                    fixed[f] = float(s)
+                    fixed_override[f] = float(s)
+                else:
+                    fixed[f] = med
+
+            bounds, bounds_override = {}, {}
+            for k in knobs:
+                lo_b, hi_b = float(frames[n][k].min()), float(frames[n][k].max())
+                print(f"\nBounds for '{k}' from the {n} dataset: {lo_b:.4g} to {hi_b:.4g}")
+                ov = ask_float_pair("  Enter to confirm, or type 'lo hi' to override: ")
+                if ov:
+                    lo_b, hi_b = ov
+                    bounds_override[k] = [lo_b, hi_b]
+                bounds[k] = [lo_b, hi_b]
+
+            cfg["plants"][n] = {"knobs": knobs, "inputs": ins, "bounds": bounds,
+                                "fixed": fixed, "fixed_override": fixed_override,
+                                "bounds_override": bounds_override,
+                                "qtys": qtys, "qty_cols": qty_cols,
+                                "csv": f"{n}/{os.path.basename(csv_path)}"}
+
+            print(f"\n--- {n} summary ---")
+            for k in knobs:
+                print(f"  knob:     {k}   ({bounds[k][0]:.4g} to {bounds[k][1]:.4g})")
+            print(f"  tracked targets:  {', '.join(qty_cols.values())}")
+            print(f"  fixed:    {fixed}")
+            if yes_no(f"Is {n} correct?"):
+                break
+            print(f"  redoing {n} ...")
+
+    # ---------- quantities ----------
+    cfg["qtys"] = quantity_registry(cfg)
+    QTY_LABEL.update({q: e["label"] for q, e in cfg["qtys"].items()})
+    cfg["units"] = {q: e["unit"] for q, e in cfg["qtys"].items()}
+    cfg["calc_keys"] = [qty_key(s["name"]) for n in names for s in recipes[n]]
+    cfg["calc_log"] = [f"{n}: {s['name']} = {s['disp']}" for n in names for s in recipes[n]]
+    units = cfg["units"]
+    print("\nQuantities the optimiser can use (matched across plants by name and unit):")
+    for q, e in cfg["qtys"].items():
+        print(f"  {with_unit(e['label'], e['unit'])}   (plants: {', '.join(e['plants'])})")
+
+    # the reachable range of every quantity, worked out once and reused for every new objective / constraint
+    bands = {q: qty_band(root, cfg, q) for q in cfg["qtys"]}
+
+    # ---------- objective + constraints, as many runs as you like ----------
+    # each pass asks for an objective and constraints, writes the outputs (overwriting the previous run)
+    # and runs the smoke test. Nothing above this loop is asked again.
+    while True:
+        cfg["objective"], cfg["constraints"] = ask_objective_and_constraints(cfg, units, bands)
+        c0 = cfg["constraints"][0]
+
+        # sweep range for the first constraint's quantity, from what the knobs can reach
+        lo, hi = bands[c0["qty"]]
+        margin = MARGIN * (hi - lo)
+        nd = 0 if (hi - lo) >= 100 else 3                 # decimals for rounding the range
+        t_lo, t_hi = float(round(lo + margin, nd)), float(round(hi - margin, nd))
+        print(f"\nThe knobs can give the {sum_text(c0['qty'], units)} from {fmt_num(lo)} to {fmt_num(hi)}.")
+        if hi - lo < 1e-9:
+            print("  WARNING: that quantity does not change with the knobs, so the sweep has nothing to vary.")
+        print(f"Sweep range for the first constraint set to {fmt_num(t_lo)} to {fmt_num(t_hi)} ({MARGIN:.0%} margin at each end).")
+        ov = ask_float_pair("Enter to confirm, or type 'lo hi' to override: ")
+        if ov:
+            t_lo, t_hi = ov
+        step = (t_hi - t_lo) / SWEEP_STEP_COUNT
+        step = float(round(step)) if step >= 1 else (step or 1.0)
+
+        # write outputs (overwrites cluster_opt.ipynb, cluster_opt.py, cluster_app.py) + smoke test
+        # (the smoke test overwrites cluster_sweep.xlsx)
+        write_outputs(root, cfg, t_lo, t_hi, step)
+        smoke_test(root)
+
+        if not yes_no("\nDo you want a new objective and constraints?"):
+            break
+        print("  OK. The new objective and constraints will overwrite the previous ones.")
+
+    print(f"\nDone. Saved in {root}:")
+    print("  plant folders, cluster_opt.ipynb, cluster_opt.py, cluster_app.py, cluster_sweep.xlsx")
+    print("  (these hold the LAST objective and constraints you ran)")
+    print("Run:")
+    print("  python3 cluster_opt.py                       (same cells as the notebook)")
+    print("  python3 -m streamlit run cluster_app.py      (app)")
+
+
+if __name__ == "__main__":
+    main()
