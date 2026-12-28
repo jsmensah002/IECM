@@ -4,3 +4,5 @@ All columns that need to be generated manually must be done in the dataset csv f
 before running the pipeline (e.g. Hydrogen's Cost of CO2 Captured was manually generated first).
 This dynamic script accomodates different obejctives and constraints. 
 Go through the saved files and make any changes needed. 
+The high CV RMSEs and CV MAPEs for Hourly Spend and Cost of CO2 Captured targets is because the cost crosses zero on 67 rows. 
+Dividing error by near-zero true values causes that.
