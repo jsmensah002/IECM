@@ -1,7 +1,7 @@
 This script automates the full end to end pipeline from Datasets to Pyomo, 
 while saving every file for cross-checking or editing where necessary.
-All columns that need to be generated manually must be done in the dataset csv files 
-before running the pipeline (e.g. Hydrogen's Cost of CO2 Captured was manually generated first).
+This script only applies to the Cost of CO2 Capture with a constant ref_coe. 
+For the Cost of CO2 Capture with a varying ref_coe, it must be generated manually and added to the dataset before using the script.
 This dynamic script accomodates different obejctives and constraints. 
 Go through the saved files and make any changes needed. 
 The high CV RMSEs and CV MAPEs for Hourly Spend and Cost of CO2 Captured targets is because the cost crosses zero on 67 rows. 
