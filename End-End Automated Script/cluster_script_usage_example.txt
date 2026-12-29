@@ -1,0 +1,902 @@
+Last login: Tue Dec 29 15:29:15 on ttys000
+jessesarpong-mensah@MacBookAir ~ % cd /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO
+jessesarpong-mensah@MacBookAir PYOMO % python3 ~/cluster.py
+cluster.py: surrogates + Pyomo optimisation layer (draft 23, one file)
+
+Everything will be saved in: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO
+
+Drag your plant dataset CSVs here (one or several at a time).
+Press Enter on an empty line when you are done.
+
+  CSV(s) [0 added]: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/\(New\)\ Capture\ Exports\ \&\ Datasets/H2_manual_dataset.csv /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/\(New\)\ Capture\ Exports\ \&\ Datasets/IGCC_Dataset.csv /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/\(New\)\ Capture\ Exports\ \&\ Datasets/NGCC_Dataset.csv /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/\(New\)\ Capture\ Exports\ \&\ Datasets/PC_Dataset.csv 
+  added H2_manual_dataset.csv
+  added IGCC_Dataset.csv
+  added NGCC_Dataset.csv
+  added PC_Dataset.csv
+  CSV(s) [4 added]. Press Enter to proceed: 
+
+================ H2 ================
+
+H2 columns:
+  A: Natural Gas Cost ($/MMBtu, HHV)
+  B: Natural Gas Cost ($/ton)
+  C: Capacity Factor (%)
+  D: Absorber CO2 Removal Efficiency (%)
+  E: Performance Parameter: Annual Operating Hours (hours)
+  F: Performance Parameter: Annual H2 Production (million tonne/yr)
+  G: Performance Parameter: Annual CO2 Captured (million tonne/yr)
+  H: Hydrogen Production Cost: Total Cost: Annual (M$/yr)
+  I: Hydrogen Production Cost: Total Cost: Levelized Cost ($/lb H2)
+  J: Variable O&M Cost: CO2 T&S: O&M Cost ($/lb H2)
+  K: CO2 Product (tons/hr)
+  L: Cost of CO2 Avoided: This Plant (lb/lb H2)
+  M: Cost of CO2 Avoided: This Plant ($/lb H2)
+  N: Cost of CO2 Avoided: Without Tax Credit ($/ton CO2)
+  O: Cost of CO2 Avoided: With Tax Credit ($/ton CO2)
+  P: Variable O&M Cost: CO2 T&S: O&M Cost (M$/yr)
+  Q: Cost of CO2 Captured ($/ton)
+Do you want to add a new calculated column to this list? [y/n]: y
+
+Operations you can use (type the column letters, e.g.  B*D   or   sqrt(F)   or   (B*D)/1000 ):
+  +  -  *  /             add, subtract, multiply, divide   (add / subtract need the same unit)
+  ^                      power, with a plain number, e.g. F^2   (sqrt(F) is F^0.5)
+  ( )                    brackets
+  sqrt(x)  abs(x)        square root, absolute value
+  ln(x) log10(x) exp(x)  logs and e^x   (x must be unitless, e.g. F/G with the same unit)
+  sum(A,B,C)  mean(A,B,C)  min(A,B)  max(A,B)   row by row across columns (same unit)
+  frac(A)                a % column -> plain fraction (divides by 100 and drops the %)
+  plain numbers          e.g. *8760 hours per year, /1000   (a number added to a column takes that column's unit)
+  numbers with units     multipliers and constants can carry units, e.g.  1 MWh / 1000 kWh   2000 lb / 1 ton   77.01 $/MWh
+                         ("1000 kWh", "1000 (kWh)" and "(1000 kWh)" all work; the units cancel with the columns' units)
+
+Calculation, using the letters above (e.g. B*D): Q*K
+
+  Cost of CO2 Captured ($/ton) × CO2 Product (tons/hr)
+  Unit from the math: $/hr
+  Is this the unit you intend? [y/n]: y
+Name for the new column (if you leave out the unit in brackets, it is added for you): Hourly Spend
+  added: Hourly Spend ($/hr)
+
+H2 columns:
+  A: Natural Gas Cost ($/MMBtu, HHV)
+  B: Natural Gas Cost ($/ton)
+  C: Capacity Factor (%)
+  D: Absorber CO2 Removal Efficiency (%)
+  E: Performance Parameter: Annual Operating Hours (hours)
+  F: Performance Parameter: Annual H2 Production (million tonne/yr)
+  G: Performance Parameter: Annual CO2 Captured (million tonne/yr)
+  H: Hydrogen Production Cost: Total Cost: Annual (M$/yr)
+  I: Hydrogen Production Cost: Total Cost: Levelized Cost ($/lb H2)
+  J: Variable O&M Cost: CO2 T&S: O&M Cost ($/lb H2)
+  K: CO2 Product (tons/hr)
+  L: Cost of CO2 Avoided: This Plant (lb/lb H2)
+  M: Cost of CO2 Avoided: This Plant ($/lb H2)
+  N: Cost of CO2 Avoided: Without Tax Credit ($/ton CO2)
+  O: Cost of CO2 Avoided: With Tax Credit ($/ton CO2)
+  P: Variable O&M Cost: CO2 T&S: O&M Cost (M$/yr)
+  Q: Cost of CO2 Captured ($/ton)
+  R: Hourly Spend ($/hr)
+Do you want to add another calculated column? [y/n]: n
+
+Saved H2's CSV with the new column(s) in H2/H2_manual_dataset.csv  (your original file is untouched).
+
+H2: pick the inputs and targets by number
+  1: Natural Gas Cost ($/MMBtu, HHV)
+  2: Natural Gas Cost ($/ton)
+  3: Capacity Factor (%)
+  4: Absorber CO2 Removal Efficiency (%)
+  5: Performance Parameter: Annual Operating Hours (hours)
+  6: Performance Parameter: Annual H2 Production (million tonne/yr)
+  7: Performance Parameter: Annual CO2 Captured (million tonne/yr)
+  8: Hydrogen Production Cost: Total Cost: Annual (M$/yr)
+  9: Hydrogen Production Cost: Total Cost: Levelized Cost ($/lb H2)
+  10: Variable O&M Cost: CO2 T&S: O&M Cost ($/lb H2)
+  11: CO2 Product (tons/hr)
+  12: Cost of CO2 Avoided: This Plant (lb/lb H2)
+  13: Cost of CO2 Avoided: This Plant ($/lb H2)
+  14: Cost of CO2 Avoided: Without Tax Credit ($/ton CO2)
+  15: Cost of CO2 Avoided: With Tax Credit ($/ton CO2)
+  16: Variable O&M Cost: CO2 T&S: O&M Cost (M$/yr)
+  17: Cost of CO2 Captured ($/ton)
+  18: Hourly Spend ($/hr)
+
+H2 inputs (e.g. 1,2,3,4,5): 1,3,4
+H2 targets, each wrapped in [] (e.g. [6][7][8]): [11][6][17][18]
+
+================ IGCC ================
+
+Calculated columns already entered  (brackets = plants that share the same calculations and column names):
+  H2
+      Hourly Spend ($/hr)  =  Cost of CO2 Captured ($/ton) × CO2 Product (tons/hr)
+
+Repeat the same calculations used for H2 in IGCC? [y/n]: y
+
+  Applying to IGCC:
+      Hourly Spend ($/hr)  =  Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton) × CO2 Product (tons/hr)   unit: $/hr
+  Is this right for IGCC? [y/n]: y
+
+IGCC columns:
+  A: Total Delivered Cost (as-fired) ($/ton)
+  B: Capacity Factor (%)
+  C: CO2 Removal Efficiency (%)
+  D: Cooling Water Temperature Drop (°F)
+  E: Power Requirement (% MWg) (CO2 Capture, Transport & Storage / 2. Selexol CO2 Capture)
+  F: CO2 Product (tons/hr)
+  G: Important Performance and Cost Factors: Net Electrical Output (MW)
+  H: Costs of CO2 Avoided & Captured: Cost of CO2 Avoided ($/ton)
+  I: Costs of CO2 Avoided & Captured: CO2 Emitted (lbs/kWh)
+  J: Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)
+  K: Costs of CO2 Avoided & Captured: Cost of Electricity ($/MWh)
+  L: Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)
+  M: Costs of CO2 Avoided & Captured: Added Cost of CCS ($/MWh)
+  N: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  O: Hourly Spend ($/hr)
+Do you want to add another calculated column? [y/n]: n
+
+Saved IGCC's CSV with the new column(s) in IGCC/IGCC_Dataset.csv  (your original file is untouched).
+
+IGCC: pick the inputs and targets by number
+  1: Total Delivered Cost (as-fired) ($/ton)
+  2: Capacity Factor (%)
+  3: CO2 Removal Efficiency (%)
+  4: Cooling Water Temperature Drop (°F)
+  5: Power Requirement (% MWg) (CO2 Capture, Transport & Storage / 2. Selexol CO2 Capture)
+  6: CO2 Product (tons/hr)
+  7: Important Performance and Cost Factors: Net Electrical Output (MW)
+  8: Costs of CO2 Avoided & Captured: Cost of CO2 Avoided ($/ton)
+  9: Costs of CO2 Avoided & Captured: CO2 Emitted (lbs/kWh)
+  10: Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)
+  11: Costs of CO2 Avoided & Captured: Cost of Electricity ($/MWh)
+  12: Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)
+  13: Costs of CO2 Avoided & Captured: Added Cost of CCS ($/MWh)
+  14: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  15: Hourly Spend ($/hr)
+
+IGCC inputs (e.g. 1,2,3,4,5): 1,2,3,4,5
+IGCC targets, each wrapped in [] (e.g. [6][7][8]): [6][7][14][15]
+
+================ NGCC ================
+
+Calculated columns already entered  (brackets = plants that share the same calculations and column names):
+  (H2, IGCC)
+      Hourly Spend ($/hr)  =  Cost of CO2 Captured ($/ton) × CO2 Product (tons/hr)
+
+Repeat the same calculations used for H2 and IGCC (they share the same calculations) in NGCC? [y/n]: y
+
+  Applying to NGCC:
+      Hourly Spend ($/hr)  =  Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton) × CO2 Product (tons/hr)   unit: $/hr
+  Is this right for NGCC? [y/n]: y
+
+NGCC columns:
+  A: Natural Gas Cost ($/mscf)
+  B: Capacity Factor (%)
+  C: Absorber CO2 Removal Efficiency (%)
+  D: Cooling Water Temperature Drop (°F)
+  E: Amine Scrubber Power Requirement (% MWg)
+  F: CO2 Product (tons/hr)
+  G: Important Performance and Cost Factors: Net Electrical Output (MW)
+  H: Important Performance and Cost Factors: CO2 Removed (tons/hr)
+  I: Costs of CO2 Avoided & Captured: Cost of CO2 Avoided ($/ton)
+  J: Costs of CO2 Avoided & Captured: CO2 Emitted (lbs/kWh)
+  K: Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)
+  L: Costs of CO2 Avoided & Captured: Cost of Electricity ($/MWh)
+  M: Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)
+  N: Costs of CO2 Avoided & Captured: Added Cost of CCS ($/MWh)
+  O: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  P: Water Consumption Factor (gal/MWh)
+  Q: Hourly Spend ($/hr)
+Do you want to add another calculated column? [y/n]: n
+
+Saved NGCC's CSV with the new column(s) in NGCC/NGCC_Dataset.csv  (your original file is untouched).
+
+NGCC: pick the inputs and targets by number
+  1: Natural Gas Cost ($/mscf)
+  2: Capacity Factor (%)
+  3: Absorber CO2 Removal Efficiency (%)
+  4: Cooling Water Temperature Drop (°F)
+  5: Amine Scrubber Power Requirement (% MWg)
+  6: CO2 Product (tons/hr)
+  7: Important Performance and Cost Factors: Net Electrical Output (MW)
+  8: Important Performance and Cost Factors: CO2 Removed (tons/hr)
+  9: Costs of CO2 Avoided & Captured: Cost of CO2 Avoided ($/ton)
+  10: Costs of CO2 Avoided & Captured: CO2 Emitted (lbs/kWh)
+  11: Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)
+  12: Costs of CO2 Avoided & Captured: Cost of Electricity ($/MWh)
+  13: Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)
+  14: Costs of CO2 Avoided & Captured: Added Cost of CCS ($/MWh)
+  15: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  16: Water Consumption Factor (gal/MWh)
+  17: Hourly Spend ($/hr)
+
+NGCC inputs (e.g. 1,2,3,4,5): 1,2,3,4,5
+NGCC targets, each wrapped in [] (e.g. [6][7][8]): [6][7][15][17]
+
+================ PC ================
+
+Calculated columns already entered  (brackets = plants that share the same calculations and column names):
+  (H2, IGCC, NGCC)
+      Hourly Spend ($/hr)  =  Cost of CO2 Captured ($/ton) × CO2 Product (tons/hr)
+
+Repeat the same calculations used for H2, IGCC and NGCC (they share the same calculations) in PC? [y/n]: y
+
+  Applying to PC:
+      Hourly Spend ($/hr)  =  Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton) × CO2 Product (tons/hr)   unit: $/hr
+  Is this right for PC? [y/n]: y
+
+PC columns:
+  A: Total Delivered Cost (as-fired) ($/ton)
+  B: Capacity Factor (%)
+  C: Absorber CO2 Removal Efficiency (%)
+  D: Cooling Water Temperature Drop (°F)
+  E: Amine Scrubber Power Requirement (% MWg)
+  F: CO2 Product (tons/hr)
+  G: Important Performance & Cost Factors: Net Electrical Output (MW)
+  H: Important Performance & Cost Factors: CO2 Removed (tons/hr)
+  I: Costs of CO2 Avoided & Captured: Cost of CO2 Avoided ($/ton)
+  J: CO2 Compressor (tons/hr)
+  K: Costs of CO2 Avoided & Captured: CO2 Emitted (lbs/kWh)
+  L: Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)
+  M: Costs of CO2 Avoided & Captured: Cost of Electricity ($/MWh)
+  N: Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)
+  O: Costs of CO2 Avoided & Captured: Added Cost of CCS ($/MWh)
+  P: Water Consumption (tons/hr)
+  Q: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  R: Hourly Spend ($/hr)
+Do you want to add another calculated column? [y/n]: n
+
+Saved PC's CSV with the new column(s) in PC/PC_Dataset.csv  (your original file is untouched).
+
+PC: pick the inputs and targets by number
+  1: Total Delivered Cost (as-fired) ($/ton)
+  2: Capacity Factor (%)
+  3: Absorber CO2 Removal Efficiency (%)
+  4: Cooling Water Temperature Drop (°F)
+  5: Amine Scrubber Power Requirement (% MWg)
+  6: CO2 Product (tons/hr)
+  7: Important Performance & Cost Factors: Net Electrical Output (MW)
+  8: Important Performance & Cost Factors: CO2 Removed (tons/hr)
+  9: Costs of CO2 Avoided & Captured: Cost of CO2 Avoided ($/ton)
+  10: CO2 Compressor (tons/hr)
+  11: Costs of CO2 Avoided & Captured: CO2 Emitted (lbs/kWh)
+  12: Costs of CO2 Avoided & Captured: CO2 Captured (lbs/kWh)
+  13: Costs of CO2 Avoided & Captured: Cost of Electricity ($/MWh)
+  14: Costs of CO2 Avoided & Captured: Cost of Electricity, excl. T&S ($/MWh)
+  15: Costs of CO2 Avoided & Captured: Added Cost of CCS ($/MWh)
+  16: Water Consumption (tons/hr)
+  17: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  18: Hourly Spend ($/hr)
+
+PC inputs (e.g. 1,2,3,4,5): 1,2,3,4,5
+PC targets, each wrapped in [] (e.g. [6][7][8]): [6][7][17][18]
+
+Auto-accept the best-model picks for every plant and target? [y/n]: y
+
+########## H2: CO2 Product (tons/hr) ##########
+
+Run: H2_CO2_Product   (200 rows, 3 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/H2
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+       Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  H2_CO2_Product  Linear Regression      1.0000     0.0000        0.0000       0.0000            0.0000           0.0000
+2  H2_CO2_Product                SVR      0.9993     0.0000        0.0588       0.0021            0.0244           0.0014
+3  H2_CO2_Product      Random Forest      0.9957     0.0008        0.1468       0.0182            0.0461           0.0038
+4  H2_CO2_Product            XGBoost      0.9995     0.0002        0.0513       0.0083            0.0220           0.0037
+5  H2_CO2_Product     Gradient Boost      0.9998     0.0001        0.0329       0.0047            0.0131           0.0013
+6  H2_CO2_Product         Polynomial      1.0000     0.0000        0.0000       0.0000            0.0000           0.0000
+
+Using Gradient Boost for SHAP and Linear Regression for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/H2
+  H2_CO2_Product.xlsx, H2_CO2_Product.ipynb, SHAP PNGs, H2_CO2_Product_linear_eq.json
+
+########## H2: Performance Parameter: Annual H2 Production (million tonne/yr) ##########
+
+Run: H2_Annual_H2_Production   (200 rows, 3 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/H2
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+                Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  H2_Annual_H2_Production  Linear Regression      1.0000     0.0000        0.0000       0.0000            0.0000           0.0000
+2  H2_Annual_H2_Production                SVR     -0.0334     0.0291        0.0166       0.0013           11.5915           1.0944
+3  H2_Annual_H2_Production      Random Forest      0.9951     0.0006        0.0011       0.0001            0.6151           0.0531
+4  H2_Annual_H2_Production            XGBoost      0.9994     0.0001        0.0004       0.0000            0.2645           0.0323
+5  H2_Annual_H2_Production     Gradient Boost      0.9996     0.0001        0.0003       0.0000            0.2303           0.0085
+6  H2_Annual_H2_Production         Polynomial      1.0000     0.0000        0.0000       0.0000            0.0000           0.0000
+
+Using Gradient Boost for SHAP and Linear Regression for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/H2
+  H2_Annual_H2_Production.xlsx, H2_Annual_H2_Production.ipynb, SHAP PNGs, H2_Annual_H2_Production_linear_eq.json
+
+########## H2: Cost of CO2 Captured ($/ton) ##########
+
+Run: H2_Cost_of_CO2_Captured   (200 rows, 3 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/H2
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+                Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  H2_Cost_of_CO2_Captured  Linear Regression      0.9993     0.0003        1.2122       0.1323            6.1532           6.0470
+2  H2_Cost_of_CO2_Captured                SVR      0.9993     0.0003        1.2443       0.1681            5.8033           5.7949
+3  H2_Cost_of_CO2_Captured      Random Forest      0.9886     0.0040        5.1319       0.7706           25.1272          24.1834
+4  H2_Cost_of_CO2_Captured            XGBoost      0.9954     0.0016        3.2704       0.5341           12.0151           8.8626
+5  H2_Cost_of_CO2_Captured     Gradient Boost      0.9961     0.0014        3.0157       0.3319           11.9137          12.1931
+6  H2_Cost_of_CO2_Captured         Polynomial      1.0000     0.0000        0.0696       0.0120            0.2260           0.0888
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/H2
+  H2_Cost_of_CO2_Captured.xlsx, H2_Cost_of_CO2_Captured.ipynb, SHAP PNGs, H2_Cost_of_CO2_Captured_poly_eq.json
+
+########## H2: Hourly Spend ($/hr) ##########
+
+Run: H2_Hourly_Spend   (200 rows, 3 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/H2
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+        Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  H2_Hourly_Spend  Linear Regression      0.9995     0.0002      221.6582      26.0854            4.3995           3.6191
+2  H2_Hourly_Spend                SVR      0.9990     0.0002      318.0180      22.6550            7.2789           4.0932
+3  H2_Hourly_Spend      Random Forest      0.9890     0.0040     1062.2137     169.8970           24.7673          24.2118
+4  H2_Hourly_Spend            XGBoost      0.9957     0.0012      664.6008      67.6172           11.1909           7.6427
+5  H2_Hourly_Spend     Gradient Boost      0.9961     0.0008      639.1384      33.8092           11.0689           9.8214
+6  H2_Hourly_Spend         Polynomial      1.0000     0.0000       14.9974       2.5762            0.2336           0.0952
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/H2
+  H2_Hourly_Spend.xlsx, H2_Hourly_Spend.ipynb, SHAP PNGs, H2_Hourly_Spend_poly_eq.json
+
+########## IGCC: CO2 Product (tons/hr) ##########
+
+Run: IGCC_CO2_Product   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/IGCC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+         Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  IGCC_CO2_Product  Linear Regression      0.9998     0.0000        0.7851       0.0610            0.1545           0.0128
+2  IGCC_CO2_Product                SVR      0.9997     0.0000        0.8377       0.1230            0.1574           0.0229
+3  IGCC_CO2_Product      Random Forest      0.9930     0.0018        4.1930       0.8366            0.7195           0.1488
+4  IGCC_CO2_Product            XGBoost      0.9995     0.0002        1.1430       0.0831            0.2387           0.0192
+5  IGCC_CO2_Product     Gradient Boost      0.9997     0.0001        0.9140       0.0364            0.1836           0.0130
+6  IGCC_CO2_Product         Polynomial      1.0000     0.0000        0.0017       0.0001            0.0003           0.0000
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/IGCC
+  IGCC_CO2_Product.xlsx, IGCC_CO2_Product.ipynb, SHAP PNGs, IGCC_CO2_Product_poly_eq.json
+
+########## IGCC: Important Performance and Cost Factors: Net Electrical Output (MW) ##########
+
+Run: IGCC_Net_Electrical_Output   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/IGCC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+                   Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  IGCC_Net_Electrical_Output  Linear Regression      0.9995     0.0001        0.6878       0.0879            0.0949           0.0115
+2  IGCC_Net_Electrical_Output                SVR      0.9995     0.0001        0.6985       0.1009            0.0943           0.0127
+3  IGCC_Net_Electrical_Output      Random Forest      0.9715     0.0053        5.4134       0.6451            0.7442           0.0883
+4  IGCC_Net_Electrical_Output            XGBoost      0.9917     0.0032        2.8821       0.5600            0.4151           0.0854
+5  IGCC_Net_Electrical_Output     Gradient Boost      0.9925     0.0017        2.7597       0.2361            0.3972           0.0309
+6  IGCC_Net_Electrical_Output         Polynomial      1.0000     0.0000        0.0003       0.0000            0.0000           0.0000
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/IGCC
+  IGCC_Net_Electrical_Output.xlsx, IGCC_Net_Electrical_Output.ipynb, SHAP PNGs, IGCC_Net_Electrical_Output_poly_eq.json
+
+########## IGCC: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton) ##########
+
+Run: IGCC_Cost_of_CO2_Captured   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/IGCC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+                  Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  IGCC_Cost_of_CO2_Captured  Linear Regression      0.9727     0.0061        3.1999       0.4057           20.7593          23.0586
+2  IGCC_Cost_of_CO2_Captured                SVR      0.9885     0.0053        2.0813       0.6508           11.9214          12.7170
+3  IGCC_Cost_of_CO2_Captured      Random Forest      0.9274     0.0120        5.2945       0.8890           36.2508          41.0841
+4  IGCC_Cost_of_CO2_Captured            XGBoost      0.9664     0.0047        3.6142       0.6091           20.0588          20.0762
+5  IGCC_Cost_of_CO2_Captured     Gradient Boost      0.9700     0.0056        3.3666       0.3741           15.8261          12.5779
+6  IGCC_Cost_of_CO2_Captured         Polynomial      0.9999     0.0000        0.1893       0.0212            1.0465           0.9092
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/IGCC
+  IGCC_Cost_of_CO2_Captured.xlsx, IGCC_Cost_of_CO2_Captured.ipynb, SHAP PNGs, IGCC_Cost_of_CO2_Captured_poly_eq.json
+
+########## IGCC: Hourly Spend ($/hr) ##########
+
+Run: IGCC_Hourly_Spend   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/IGCC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+          Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  IGCC_Hourly_Spend  Linear Regression      0.9878     0.0023      922.6406     105.4678           12.5666          11.9181
+2  IGCC_Hourly_Spend                SVR      0.9741     0.0061     1342.1116     200.4201            7.6531           3.7010
+3  IGCC_Hourly_Spend      Random Forest      0.9382     0.0212     2072.1420     509.1696           35.4002          40.5359
+4  IGCC_Hourly_Spend            XGBoost      0.9674     0.0081     1507.7162     243.2684           19.9918          20.7044
+5  IGCC_Hourly_Spend     Gradient Boost      0.9722     0.0092     1391.8213     312.7563           15.2807          13.1683
+6  IGCC_Hourly_Spend         Polynomial      0.9999     0.0000       74.2915       8.6826            0.9707           0.7483
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/IGCC
+  IGCC_Hourly_Spend.xlsx, IGCC_Hourly_Spend.ipynb, SHAP PNGs, IGCC_Hourly_Spend_poly_eq.json
+
+########## NGCC: CO2 Product (tons/hr) ##########
+
+Run: NGCC_CO2_Product   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/NGCC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+         Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  NGCC_CO2_Product  Linear Regression      1.0000     0.0000        0.0000       0.0000            0.0000           0.0000
+2  NGCC_CO2_Product                SVR      1.0000     0.0000        0.0590       0.0064            0.0293           0.0044
+3  NGCC_CO2_Product      Random Forest      0.9926     0.0025        1.9706       0.4590            0.8480           0.2014
+4  NGCC_CO2_Product            XGBoost      0.9994     0.0002        0.5364       0.0330            0.2782           0.0162
+5  NGCC_CO2_Product     Gradient Boost      0.9996     0.0001        0.4267       0.0252            0.2104           0.0144
+6  NGCC_CO2_Product         Polynomial      1.0000     0.0000        0.0000       0.0000            0.0000           0.0000
+
+Using Gradient Boost for SHAP and Linear Regression for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/NGCC
+  NGCC_CO2_Product.xlsx, NGCC_CO2_Product.ipynb, SHAP PNGs, NGCC_CO2_Product_linear_eq.json
+
+########## NGCC: Important Performance and Cost Factors: Net Electrical Output (MW) ##########
+
+Run: NGCC_Net_Electrical_Output   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/NGCC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+                   Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  NGCC_Net_Electrical_Output  Linear Regression      0.9998     0.0000        0.6152       0.0744            0.1129           0.0126
+2  NGCC_Net_Electrical_Output                SVR      0.9998     0.0000        0.6363       0.0846            0.1080           0.0143
+3  NGCC_Net_Electrical_Output      Random Forest      0.9865     0.0034        5.3951       0.5270            0.9571           0.0998
+4  NGCC_Net_Electrical_Output            XGBoost      0.9968     0.0009        2.5961       0.1705            0.4772           0.0221
+5  NGCC_Net_Electrical_Output     Gradient Boost      0.9968     0.0011        2.5878       0.2807            0.4563           0.0464
+6  NGCC_Net_Electrical_Output         Polynomial      1.0000     0.0000        0.0020       0.0003            0.0003           0.0000
+
+Using XGBoost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/NGCC
+  NGCC_Net_Electrical_Output.xlsx, NGCC_Net_Electrical_Output.ipynb, SHAP PNGs, NGCC_Net_Electrical_Output_poly_eq.json
+
+########## NGCC: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton) ##########
+
+Run: NGCC_Cost_of_CO2_Captured   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/NGCC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+                  Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  NGCC_Cost_of_CO2_Captured  Linear Regression      0.9781     0.0054       10.2907       1.3392           38.3134          23.0440
+2  NGCC_Cost_of_CO2_Captured                SVR      0.9810     0.0097        9.3587       2.3105           29.6717          21.6110
+3  NGCC_Cost_of_CO2_Captured      Random Forest      0.9406     0.0155       17.0111       2.0787          115.3098          89.1356
+4  NGCC_Cost_of_CO2_Captured            XGBoost      0.9769     0.0100       10.4905       2.2989          122.5497         129.2514
+5  NGCC_Cost_of_CO2_Captured     Gradient Boost      0.9757     0.0046       10.9174       1.0651           96.1741          68.1093
+6  NGCC_Cost_of_CO2_Captured         Polynomial      1.0000     0.0000        0.4145       0.0688            2.8027           2.2228
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/NGCC
+  NGCC_Cost_of_CO2_Captured.xlsx, NGCC_Cost_of_CO2_Captured.ipynb, SHAP PNGs, NGCC_Cost_of_CO2_Captured_poly_eq.json
+
+########## NGCC: Hourly Spend ($/hr) ##########
+
+Run: NGCC_Hourly_Spend   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/NGCC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+          Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  NGCC_Hourly_Spend  Linear Regression      0.9992     0.0002      343.6704      37.9592           17.4918          21.1431
+2  NGCC_Hourly_Spend                SVR      0.9968     0.0009      673.8889      95.1035           36.8040          42.7961
+3  NGCC_Hourly_Spend      Random Forest      0.9498     0.0167     2678.9453     498.7864          128.4624         103.8242
+4  NGCC_Hourly_Spend            XGBoost      0.9785     0.0068     1754.7598     353.1579          121.2361         145.6396
+5  NGCC_Hourly_Spend     Gradient Boost      0.9832     0.0038     1555.5851     194.2936           62.9956          28.1915
+6  NGCC_Hourly_Spend         Polynomial      1.0000     0.0000       75.2812       8.9683            2.2731           1.2825
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/NGCC
+  NGCC_Hourly_Spend.xlsx, NGCC_Hourly_Spend.ipynb, SHAP PNGs, NGCC_Hourly_Spend_poly_eq.json
+
+########## PC: CO2 Product (tons/hr) ##########
+
+Run: PC_CO2_Product   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/PC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+       Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  PC_CO2_Product  Linear Regression      0.9989     0.0001        2.5242       0.2004            0.4385           0.0406
+2  PC_CO2_Product                SVR      0.9988     0.0002        2.7119       0.3830            0.4373           0.0645
+3  PC_CO2_Product      Random Forest      0.9927     0.0024        6.5307       1.4612            0.9772           0.2319
+4  PC_CO2_Product            XGBoost      0.9995     0.0001        1.7075       0.0559            0.3028           0.0108
+5  PC_CO2_Product     Gradient Boost      0.9997     0.0001        1.4015       0.0759            0.2437           0.0157
+6  PC_CO2_Product         Polynomial      1.0000     0.0000        0.0166       0.0021            0.0026           0.0003
+
+Using Gradient Boost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/PC
+  PC_CO2_Product.xlsx, PC_CO2_Product.ipynb, SHAP PNGs, PC_CO2_Product_poly_eq.json
+
+########## PC: Important Performance & Cost Factors: Net Electrical Output (MW) ##########
+
+Run: PC_Net_Electrical_Output   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/PC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+                 Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  PC_Net_Electrical_Output  Linear Regression      1.0000     0.0000        0.0505       0.0040            0.0091           0.0007
+2  PC_Net_Electrical_Output                SVR      1.0000     0.0000        0.0556       0.0033            0.0100           0.0008
+3  PC_Net_Electrical_Output      Random Forest      0.9921     0.0017        4.9477       0.6777            0.7513           0.1127
+4  PC_Net_Electrical_Output            XGBoost      0.9993     0.0002        1.4693       0.1505            0.2525           0.0267
+5  PC_Net_Electrical_Output     Gradient Boost      0.9995     0.0002        1.2817       0.1358            0.2177           0.0247
+6  PC_Net_Electrical_Output         Polynomial      1.0000     0.0000        0.0003       0.0000            0.0000           0.0000
+
+Using Gradient Boost for SHAP and Linear Regression for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/PC
+  PC_Net_Electrical_Output.xlsx, PC_Net_Electrical_Output.ipynb, SHAP PNGs, PC_Net_Electrical_Output_linear_eq.json
+
+########## PC: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton) ##########
+
+Run: PC_Cost_of_CO2_Captured   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/PC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+                Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  PC_Cost_of_CO2_Captured  Linear Regression      0.9720     0.0035        3.0483       0.3595            4.6041           0.6530
+2  PC_Cost_of_CO2_Captured                SVR      0.9830     0.0096        2.3458       0.9190            2.7547           0.9899
+3  PC_Cost_of_CO2_Captured      Random Forest      0.9037     0.0304        5.5414       0.9319            8.0122           1.5041
+4  PC_Cost_of_CO2_Captured            XGBoost      0.9552     0.0093        3.8245       0.4536            5.3308           0.5469
+5  PC_Cost_of_CO2_Captured     Gradient Boost      0.9551     0.0157        3.7616       0.6120            5.1903           0.5747
+6  PC_Cost_of_CO2_Captured         Polynomial      0.9979     0.0004        0.8297       0.0822            1.1401           0.1228
+
+Using XGBoost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/PC
+  PC_Cost_of_CO2_Captured.xlsx, PC_Cost_of_CO2_Captured.ipynb, SHAP PNGs, PC_Cost_of_CO2_Captured_poly_eq.json
+
+########## PC: Hourly Spend ($/hr) ##########
+
+Run: PC_Hourly_Spend   (200 rows, 5 inputs)  ->  /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/PC
+
+  training Linear Regression ...
+  training SVR ...
+  training Random Forest ...
+  training XGBoost ...
+  training Gradient Boost ...
+  training Polynomial ...
+
+        Experiment              Model  CV R2 mean  CV R2 std  CV RMSE mean  CV RMSE std  CV MAPE (%) mean  CV MAPE (%) std
+1  PC_Hourly_Spend  Linear Regression      0.9893     0.0015      902.2117     113.8964            2.8761           0.3166
+2  PC_Hourly_Spend                SVR      0.9811     0.0058     1202.8360     288.8167            3.0382           0.3877
+3  PC_Hourly_Spend      Random Forest      0.8977     0.0285     2764.8928     397.5284            8.5816           1.2786
+4  PC_Hourly_Spend            XGBoost      0.9543     0.0158     1814.5221     161.2851            5.4782           0.8865
+5  PC_Hourly_Spend     Gradient Boost      0.9539     0.0151     1835.1714     239.2763            5.2505           0.5583
+6  PC_Hourly_Spend         Polynomial      0.9981     0.0003      380.6350      24.4775            1.1282           0.1059
+
+Using XGBoost for SHAP and Polynomial for Pyomo. Saving ...
+
+Done. Folder: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO/PC
+  PC_Hourly_Spend.xlsx, PC_Hourly_Spend.ipynb, SHAP PNGs, PC_Hourly_Spend_poly_eq.json
+
+=== PYOMO OPTIMISATION LAYER ===
+
+---------------- H2 ----------------
+Inputs:
+  1: Natural Gas Cost ($/MMBtu, HHV)
+  2: Capacity Factor (%)
+  3: Absorber CO2 Removal Efficiency (%)
+Which inputs are the KNOBS (the ones the optimiser adjusts)? numbers: 3
+
+Targets the optimiser can track (reported, and usable as the objective or a constraint):
+  1: CO2 Product (tons/hr)
+  2: Performance Parameter: Annual H2 Production (million tonne/yr)
+  3: Cost of CO2 Captured ($/ton)
+  4: Hourly Spend ($/hr)
+Which targets to track? numbers like 1,2,3 or all: all
+
+Equation files read:
+  H2/H2_CO2_Product_linear_eq.json
+  H2/H2_Annual_H2_Production_linear_eq.json
+  H2/H2_Cost_of_CO2_Captured_poly_eq.json
+  H2/H2_Hourly_Spend_poly_eq.json
+
+Fixed value for 'Natural Gas Cost ($/MMBtu, HHV)'  [median 6.998]
+  Enter = median, or type a number: 
+Fixed value for 'Capacity Factor (%)'  [median 77.5]
+  Enter = median, or type a number: 
+
+Bounds for 'Absorber CO2 Removal Efficiency (%)' from the H2 dataset: 90.02 to 98.98
+  Enter to confirm, or type 'lo hi' to override: 
+
+--- H2 summary ---
+  knob:     Absorber CO2 Removal Efficiency (%)   (90.02 to 98.98)
+  tracked targets:  CO2 Product (tons/hr), Performance Parameter: Annual H2 Production (million tonne/yr), Cost of CO2 Captured ($/ton), Hourly Spend ($/hr)
+  fixed:    {'Natural Gas Cost ($/MMBtu, HHV)': 6.9981853965, 'Capacity Factor (%)': 77.5}
+Is H2 correct? [y/n]: y
+
+---------------- IGCC ----------------
+Inputs:
+  1: Total Delivered Cost (as-fired) ($/ton)
+  2: Capacity Factor (%)
+  3: CO2 Removal Efficiency (%)
+  4: Cooling Water Temperature Drop (°F)
+  5: Power Requirement (% MWg) (CO2 Capture, Transport & Storage / 2. Selexol CO2 Capture)
+Which inputs are the KNOBS (the ones the optimiser adjusts)? numbers: 3
+
+Targets the optimiser can track (reported, and usable as the objective or a constraint):
+  1: CO2 Product (tons/hr)
+  2: Important Performance and Cost Factors: Net Electrical Output (MW)
+  3: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  4: Hourly Spend ($/hr)
+Which targets to track? numbers like 1,2,3 or all: all
+
+Equation files read:
+  IGCC/IGCC_CO2_Product_poly_eq.json
+  IGCC/IGCC_Net_Electrical_Output_poly_eq.json
+  IGCC/IGCC_Cost_of_CO2_Captured_poly_eq.json
+  IGCC/IGCC_Hourly_Spend_poly_eq.json
+
+Fixed value for 'Total Delivered Cost (as-fired) ($/ton)'  [median 50]
+  Enter = median, or type a number: 
+Fixed value for 'Capacity Factor (%)'  [median 77.5]
+  Enter = median, or type a number: 
+Fixed value for 'Cooling Water Temperature Drop (°F)'  [median 30]
+  Enter = median, or type a number: 
+Fixed value for 'Power Requirement (% MWg) (CO2 Capture, Transport & Storage / 2. Selexol CO2 Capture)'  [median 7.5]
+  Enter = median, or type a number: 
+
+Bounds for 'CO2 Removal Efficiency (%)' from the IGCC dataset: 60.09 to 94.91
+  Enter to confirm, or type 'lo hi' to override: 
+
+--- IGCC summary ---
+  knob:     CO2 Removal Efficiency (%)   (60.09 to 94.91)
+  tracked targets:  CO2 Product (tons/hr), Important Performance and Cost Factors: Net Electrical Output (MW), Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton), Hourly Spend ($/hr)
+  fixed:    {'Total Delivered Cost (as-fired) ($/ton)': 50.0, 'Capacity Factor (%)': 77.5, 'Cooling Water Temperature Drop (°F)': 30.0, 'Power Requirement (% MWg) (CO2 Capture, Transport & Storage / 2. Selexol CO2 Capture)': 7.5}
+Is IGCC correct? [y/n]: y
+
+---------------- NGCC ----------------
+Inputs:
+  1: Natural Gas Cost ($/mscf)
+  2: Capacity Factor (%)
+  3: Absorber CO2 Removal Efficiency (%)
+  4: Cooling Water Temperature Drop (°F)
+  5: Amine Scrubber Power Requirement (% MWg)
+Which inputs are the KNOBS (the ones the optimiser adjusts)? numbers: 3
+
+Targets the optimiser can track (reported, and usable as the objective or a constraint):
+  1: CO2 Product (tons/hr)
+  2: Important Performance and Cost Factors: Net Electrical Output (MW)
+  3: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  4: Hourly Spend ($/hr)
+Which targets to track? numbers like 1,2,3 or all: all
+
+Equation files read:
+  NGCC/NGCC_CO2_Product_linear_eq.json
+  NGCC/NGCC_Net_Electrical_Output_poly_eq.json
+  NGCC/NGCC_Cost_of_CO2_Captured_poly_eq.json
+  NGCC/NGCC_Hourly_Spend_poly_eq.json
+
+Fixed value for 'Natural Gas Cost ($/mscf)'  [median 7]
+  Enter = median, or type a number: 
+Fixed value for 'Capacity Factor (%)'  [median 77.5]
+  Enter = median, or type a number: 
+Fixed value for 'Cooling Water Temperature Drop (°F)'  [median 30]
+  Enter = median, or type a number: 
+Fixed value for 'Amine Scrubber Power Requirement (% MWg)'  [median 15]
+  Enter = median, or type a number: 
+
+Bounds for 'Absorber CO2 Removal Efficiency (%)' from the NGCC dataset: 60.09 to 94.91
+  Enter to confirm, or type 'lo hi' to override: 
+
+--- NGCC summary ---
+  knob:     Absorber CO2 Removal Efficiency (%)   (60.09 to 94.91)
+  tracked targets:  CO2 Product (tons/hr), Important Performance and Cost Factors: Net Electrical Output (MW), Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton), Hourly Spend ($/hr)
+  fixed:    {'Natural Gas Cost ($/mscf)': 7.0, 'Capacity Factor (%)': 77.5, 'Cooling Water Temperature Drop (°F)': 30.0, 'Amine Scrubber Power Requirement (% MWg)': 15.0}
+Is NGCC correct? [y/n]: y
+
+---------------- PC ----------------
+Inputs:
+  1: Total Delivered Cost (as-fired) ($/ton)
+  2: Capacity Factor (%)
+  3: Absorber CO2 Removal Efficiency (%)
+  4: Cooling Water Temperature Drop (°F)
+  5: Amine Scrubber Power Requirement (% MWg)
+Which inputs are the KNOBS (the ones the optimiser adjusts)? numbers: 3
+
+Targets the optimiser can track (reported, and usable as the objective or a constraint):
+  1: CO2 Product (tons/hr)
+  2: Important Performance & Cost Factors: Net Electrical Output (MW)
+  3: Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton)
+  4: Hourly Spend ($/hr)
+Which targets to track? numbers like 1,2,3 or all: all
+
+Equation files read:
+  PC/PC_CO2_Product_poly_eq.json
+  PC/PC_Net_Electrical_Output_linear_eq.json
+  PC/PC_Cost_of_CO2_Captured_poly_eq.json
+  PC/PC_Hourly_Spend_poly_eq.json
+
+Fixed value for 'Total Delivered Cost (as-fired) ($/ton)'  [median 50]
+  Enter = median, or type a number: 
+Fixed value for 'Capacity Factor (%)'  [median 77.5]
+  Enter = median, or type a number: 
+Fixed value for 'Cooling Water Temperature Drop (°F)'  [median 30]
+  Enter = median, or type a number: 
+Fixed value for 'Amine Scrubber Power Requirement (% MWg)'  [median 15]
+  Enter = median, or type a number: 
+
+Bounds for 'Absorber CO2 Removal Efficiency (%)' from the PC dataset: 60.09 to 94.91
+  Enter to confirm, or type 'lo hi' to override: 
+
+--- PC summary ---
+  knob:     Absorber CO2 Removal Efficiency (%)   (60.09 to 94.91)
+  tracked targets:  CO2 Product (tons/hr), Important Performance & Cost Factors: Net Electrical Output (MW), Costs of CO2 Avoided & Captured: Cost of CO2 Captured ($/ton), Hourly Spend ($/hr)
+  fixed:    {'Total Delivered Cost (as-fired) ($/ton)': 50.0, 'Capacity Factor (%)': 77.5, 'Cooling Water Temperature Drop (°F)': 30.0, 'Amine Scrubber Power Requirement (% MWg)': 15.0}
+Is PC correct? [y/n]: y
+
+Quantities the optimiser can use (matched across plants by name and unit):
+  CO2 Product (tons/hr)   (plants: H2, IGCC, NGCC, PC)
+  Annual H2 Production (million tonne/yr)   (plants: H2)
+  Cost of CO2 Captured ($/ton)   (plants: H2, IGCC, NGCC, PC)
+  Hourly Spend ($/hr)   (plants: H2, IGCC, NGCC, PC)
+  Net Electrical Output (MW)   (plants: IGCC, NGCC, PC)
+
+=== QUANTITIES (used by the objective and the constraints) ===
+Note: every total is the sum of the plants that have that quantity. That is the true cluster figure
+for amounts (tons/hr, MW, $/hr), but for rates (lbs/kWh, $/ton, $/MWh) it is only the plants' rates
+added together, unless the quantity is a calculated amount you built (rate x production, such as
+$/ton x tons/hr = $/hr).
+The objective and the constraints use these sums.
+Reachable = the lowest and highest value that sum can take across the knobs.
+
+  1: CO2 Product (tons/hr)   reachable sum: 1,075.8 to 1,609.8
+  2: Annual H2 Production (million tonne/yr)   reachable sum: 0.127 to 0.127
+  3: Cost of CO2 Captured ($/ton)   reachable sum: 192.3 to 218.8
+  4: Hourly Spend ($/hr)   [calculated]   reachable sum: 59,649.8 to 74,015.0
+  5: Net Electrical Output (MW)   reachable sum: 1,463.9 to 1,528.0
+
+=== OBJECTIVE ===
+Type min or max, then the quantity number, like:  min 2   (minimise sum of Annual H2 Production (million tonne/yr))
+Objective: min 4
+  objective: minimise sum of Hourly Spend ($/hr)
+
+=== CONSTRAINTS ===
+Type each constraint as: number symbol value   (symbol is ==, >= or <=)
+  e.g.  1 >= 1343   means   sum of CO2 Product (tons/hr) >= 1343
+Keep each value inside its reachable range above. Two constraints together can still conflict.
+The FIRST constraint is the target that gets swept; the others stay fixed.
+Constraint 1: 1 == 1500
+  added: sum of CO2 Product (tons/hr) == 1,500.00
+Constraint 2, Enter to finish: 
+
+The knobs can give the sum of CO2 Product (tons/hr) from 1,075.8 to 1,609.8.
+Sweep range for the first constraint set to 1,087.0 to 1,599.0 (2% of the range inside each end).
+Enter to confirm, or type 'lo hi' to override: 
+
+Smoke test: running cluster_opt.py once (no plot windows) ...
+  H2         nulls=0  duplicates=0  CO2 Removal Efficiency 90.0-99.0%  (200 rows)
+  IGCC       nulls=0  duplicates=0  CO2 Removal Efficiency 60.1-94.9%  (200 rows)
+  NGCC       nulls=0  duplicates=0  CO2 Removal Efficiency 60.1-94.9%  (200 rows)
+  PC         nulls=0  duplicates=0  CO2 Removal Efficiency 60.1-94.9%  (200 rows)
+  Objective  : minimise sum of Hourly Spend ($/hr)
+  Constraint : sum of CO2 Product (tons/hr) == 1,500.00
+  
+  Objective value : 70,470.438 $/hr   (minimise sum of Hourly Spend ($/hr))
+    sum of CO2 Product (tons/hr) = 1,500.000   (asked: == 1,500.000)
+  
+  Knob values :
+    H2: Absorber CO2 Removal Efficiency (%) = 90.0
+    IGCC: CO2 Removal Efficiency (%) = 94.9
+    NGCC: Absorber CO2 Removal Efficiency (%) = 60.1
+    PC: Absorber CO2 Removal Efficiency (%) = 92.4
+  
+  Plant    CO2 Removal Efficiency (%)  CO2 Product (tons/hr)  Annual H2 Production (million tonne/yr)  Cost of CO2 Captured ($/ton)  Hourly Spend ($/hr)  Net Electrical Output (MW)
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  H2                            90.02                205.461                                    0.127                        74.993            15406.958                           —
+  IGCC                          94.91                531.799                                        —                        32.687            17340.344                     541.417
+  NGCC                          60.09                138.858                                        —                        36.575             5070.031                     453.743
+  PC                            92.44                623.883                                        —                        52.040            32653.106                     486.321
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  TOTAL                                             1500.000                                    0.127                       196.295            70470.438                    1481.481
+  
+  TOTAL is the sum of the plants. That is the true cluster figure for amounts (tons/hr, MW, $/hr).
+  For a rate (lbs/kWh, $/ton, $/MWh) it is only the plants' rates added together, unless the quantity is a calculated amount.
+  Check: sum of Hourly Spend ($/hr) = 70,470.438  vs  objective = 70,470.438
+  OK: the sweep ran and cluster_sweep.xlsx was saved.
+
+This run is saved in: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO
+
+Simulation done. What next?
+  1: Rerun the Pyomo optimisation layer (knobs, tracked targets, fixed values, bounds, then a new objective and constraints)
+  2: Simulate a new objective and constraints (keep the same knobs, fixed values and bounds)
+  3: Save and end this run
+Type 1, 2 or 3: 3
+
+Done. Everything is saved under: /Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO
+Every run folder holds its own cluster_opt.ipynb, cluster_opt.py, cluster_app.py, cluster_sweep.xlsx
+and the plant CSVs and equation files they read, so each can be run on its own.
+
+To run it:
+    cd "/Users/jessesarpong-mensah/Desktop/WYO/Uncertainty/Surrogate_Models/PYOMO"
+    python3 cluster_opt.py                       (same cells as the notebook)
+    python3 -m streamlit run cluster_app.py      (app)
+
+(each folder holds the objective and constraints of its last run)
+jessesarpong-mensah@MacBookAir PYOMO % 
